@@ -6,7 +6,7 @@ import {
   onLocaleChange,
   setLocale,
   t,
-} from "./i18n.js?v=20261129-export-7";
+} from "./i18n.js?v=20261129-export-9";
 import {
   CATEGORY_CHART_CONFIG,
   CATEGORY_ORDER,
@@ -35,9 +35,9 @@ import {
   parseSortableNumber,
   resolveCodeV3Insight,
   sortRows as sortBenchmarkRows,
-} from "./benchmark-domain.js?v=20261129-export-7";
-import { createCharts } from "./charts.js?v=20261129-export-7";
-import { exportTableImage } from "./table-export.js?v=20261129-export-7";
+} from "./benchmark-domain.js?v=20261129-export-9";
+import { createCharts } from "./charts.js?v=20261129-export-9";
+import { exportTableImage } from "./table-export.js?v=20261129-export-9";
 
 const DATASET_TITLE_KEYS = {
   月榜: "dataset.title.monthly",
@@ -1465,15 +1465,6 @@ function buildExportPayload() {
       sortIndex !== -1 && state.sort.direction
         ? { columnIndex: sortIndex, direction: state.sort.direction }
         : null,
-    header: {
-      title: elements.pageTitle?.textContent?.trim() || t("app.title"),
-      subtitle: elements.pageSubtitle?.textContent?.trim() || t("header.subtitle"),
-      metaLeft: [categoryLabel, dataset ? buildDatasetLabel(dataset) : ""]
-        .filter(Boolean)
-        .join(" · "),
-      metaRight: t("table.export.recordCount", { count: rows.length }),
-      date,
-    },
     footer: {
       left: t("table.export.source"),
       right: t("table.export.generatedAt", { date }),

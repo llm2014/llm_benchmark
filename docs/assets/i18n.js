@@ -249,10 +249,6 @@ const TRANSLATIONS = {
     "zh-CN": "暂无可导出数据",
     "en-US": "No rows to export",
   },
-  "table.export.recordCount": {
-    "zh-CN": "{{count}} 条记录",
-    "en-US": "{{count}} rows",
-  },
   "table.export.source": {
     "zh-CN": "数据来源：llm2014.github.io/llm_benchmark/",
     "en-US": "Source: llm2014.github.io/llm_benchmark/",

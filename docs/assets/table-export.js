@@ -20,8 +20,6 @@ export const EXPORT_IMAGE_WIDTH = 1200;
 
 const FONT_STACK =
   '"PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif';
-const SERIF_STACK = '"Noto Serif SC", "Songti SC", STSong, Georgia, serif';
-const MONO_STACK = '"SF Mono", Menlo, Consolas, monospace';
 
 const EXPORT_STYLE = {
   width: EXPORT_IMAGE_WIDTH,
@@ -37,20 +35,6 @@ const EXPORT_STYLE = {
     border: "#e3e1d9",
     lineWidth: 0,
     radius: 0,
-  },
-  header: {
-    height: 112,
-    paddingX: 28,
-    accent: "#1f4e79",
-    accentBarWidth: 4,
-    accentBarHeight: 32,
-    titleSize: 27,
-    titleWeight: 600,
-    titleColor: "#212428",
-    subtitleSize: 13,
-    subtitleColor: "#6f6c65",
-    metaSize: 13,
-    metaColor: "#6f6c65",
   },
   table: {
     headHeight: 50,
@@ -298,61 +282,11 @@ function computeLayout(options, ts, measure) {
   widths[adjustIndex] += available - finalTotal;
   const normalized = widths.slice();
 
-  const headerHeight = EXPORT_STYLE.header.height;
-  const footerHeight = EXPORT_STYLE.footer.height;
   const tableHeight = ts.headHeight + rows.length * ts.rowHeight;
-  const cardHeight = headerHeight + tableHeight + footerHeight + 2 * EXPORT_STYLE.card.lineWidth;
+  const cardHeight = tableHeight + EXPORT_STYLE.footer.height + 2 * EXPORT_STYLE.card.lineWidth;
   const height = Math.ceil(cardHeight + 2 * EXPORT_STYLE.pagePaddingY);
 
-  return { widths: normalized, available, fontScale, height, headerHeight, footerHeight };
-}
-
-function drawHeader(ctx, options, card, ts, layout) {
-  const header = EXPORT_STYLE.header;
-  const innerX = card.x + EXPORT_STYLE.card.lineWidth;
-  const innerWidth = card.w - 2 * EXPORT_STYLE.card.lineWidth;
-  const top = card.y + EXPORT_STYLE.card.lineWidth;
-  const left = innerX + header.paddingX;
-  const right = innerX + innerWidth - header.paddingX;
-
-  ctx.fillStyle = header.accent;
-  ctx.fillRect(left, top + 26, header.accentBarWidth, header.accentBarHeight);
-
-  const titleX = left + header.accentBarWidth + 14;
-  const rightWidth = innerWidth / 2 - header.paddingX;
-  drawText(ctx, options.header?.title || "", titleX, top + 38, rightWidth, {
-    size: header.titleSize,
-    weight: header.titleWeight,
-    color: header.titleColor,
-    family: SERIF_STACK,
-  });
-  drawText(ctx, options.header?.subtitle || "", titleX, top + 68, rightWidth, {
-    size: header.subtitleSize,
-    color: header.subtitleColor,
-  });
-  drawText(ctx, options.header?.metaLeft || "", titleX, top + 94, innerWidth - 2 * header.paddingX, {
-    size: header.metaSize,
-    color: header.metaColor,
-  });
-  drawText(ctx, options.header?.date || "", right - rightWidth, top + 38, rightWidth, {
-    size: header.metaSize,
-    color: header.metaColor,
-    align: "right",
-    family: MONO_STACK,
-  });
-  drawText(ctx, options.header?.metaRight || "", right - rightWidth, top + 68, rightWidth, {
-    size: header.metaSize,
-    color: header.metaColor,
-    align: "right",
-  });
-
-  ctx.strokeStyle = EXPORT_STYLE.footer.border;
-  ctx.lineWidth = 0.5;
-  ctx.beginPath();
-  ctx.moveTo(innerX, top + header.height - 0.5);
-  ctx.lineTo(innerX + innerWidth, top + header.height - 0.5);
-  ctx.stroke();
-  void ts;
+  return { widths: normalized, available, fontScale, height };
 }
 
 // 列变窄时的表头处理：英文表头按空格 / 任务编号括号拆两行，
@@ -620,7 +554,7 @@ function drawRows(ctx, options, ts, layout, innerX, top) {
   ctx.stroke();
 }
 
-function drawFooter(ctx, options, card, layout, top) {
+function drawFooter(ctx, options, card, top) {
   const footer = EXPORT_STYLE.footer;
   const innerX = card.x + EXPORT_STYLE.card.lineWidth;
   const innerWidth = card.w - 2 * EXPORT_STYLE.card.lineWidth;
@@ -642,7 +576,6 @@ function drawFooter(ctx, options, card, layout, top) {
     color: footer.color,
     align: "right",
   });
-  void layout;
 }
 
 function paint(ctx, options, layout) {
@@ -668,15 +601,13 @@ function paint(ctx, options, layout) {
   ctx.clip();
 
   const innerX = card.x + EXPORT_STYLE.card.lineWidth;
-  const headerTop = card.y + EXPORT_STYLE.card.lineWidth;
-  const headTop = headerTop + layout.headerHeight;
+  const headTop = card.y + EXPORT_STYLE.card.lineWidth;
   const rowsTop = headTop + ts.headHeight;
   const rowsBottom = rowsTop + options.rows.length * ts.rowHeight;
 
-  drawHeader(ctx, options, card, ts, layout);
   drawTableHead(ctx, options, ts, layout, innerX, headTop);
   drawRows(ctx, options, ts, layout, innerX, rowsTop);
-  drawFooter(ctx, options, card, layout, rowsBottom);
+  drawFooter(ctx, options, card, rowsBottom);
 
   ctx.restore();
 
