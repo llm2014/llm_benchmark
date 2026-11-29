@@ -581,6 +581,56 @@ main {
   cursor: not-allowed;
 }
 
+/* 导出图片：靠控件行右端、与输入框底边对齐（搜索框右侧的空位） */
+.export-image-button {
+  align-self: flex-end;
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 38px;
+  padding: 0 15px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background-color: var(--color-panel);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 13px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.export-image-button:hover:not(:disabled) {
+  border-color: var(--color-accent);
+  background-color: var(--color-accent-soft);
+  color: var(--color-accent);
+}
+
+.export-image-button:focus-visible {
+  outline: none;
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px var(--color-control-focus);
+}
+
+.export-image-button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.export-image-icon {
+  width: 15px;
+  height: 15px;
+  flex: 0 0 auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.35;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 /* ---------------- 视图标签栏中的类别（与榜单/趋势同级） ---------------- */
 
 .view-tabs {
@@ -2657,6 +2707,12 @@ main {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
+  }
+
+  .export-image-button {
+    grid-column: 1 / -1;
+    width: 100%;
+    margin-left: 0;
   }
 
   .control {

@@ -6,7 +6,7 @@ import {
   onLocaleChange,
   setLocale,
   t,
-} from "./i18n.js?v=20261129-currency-1";
+} from "./i18n.js?v=20261129-export-7";
 import {
   CATEGORY_CHART_CONFIG,
   CATEGORY_ORDER,
@@ -35,8 +35,9 @@ import {
   parseSortableNumber,
   resolveCodeV3Insight,
   sortRows as sortBenchmarkRows,
-} from "./benchmark-domain.js?v=20261129-currency-1";
-import { createCharts } from "./charts.js?v=20261129-currency-1";
+} from "./benchmark-domain.js?v=20261129-export-7";
+import { createCharts } from "./charts.js?v=20261129-export-7";
+import { exportTableImage } from "./table-export.js?v=20261129-export-7";
 
 const DATASET_TITLE_KEYS = {
   月榜: "dataset.title.monthly",
@@ -237,6 +238,8 @@ const elements = {
   pageSubtitle: document.getElementById("pageSubtitle"),
   themeToggle: document.getElementById("themeToggle"),
   languageToggle: document.getElementById("languageToggle"),
+  exportImageButton: document.getElementById("exportImageButton"),
+  exportImageLabel: document.getElementById("exportImageLabel"),
   footerNote: document.getElementById("footerNote"),
   chartSection: document.getElementById("chartSection"),
   chartSectionHeading: document.getElementById("chartSectionHeading"),
@@ -420,6 +423,14 @@ function updateStaticCopy() {
   if (elements.searchInput) {
     elements.searchInput.setAttribute("aria-label", t("controls.search.aria"));
     elements.searchInput.placeholder = t("controls.search.placeholder");
+  }
+  if (elements.exportImageLabel) {
+    elements.exportImageLabel.textContent = t("table.export.button");
+  }
+  if (elements.exportImageButton) {
+    const exportLabel = t("table.export.aria");
+    elements.exportImageButton.setAttribute("aria-label", exportLabel);
+    elements.exportImageButton.title = exportLabel;
   }
   if (elements.footerNote) {
     elements.footerNote.textContent = t("footer.note");
@@ -979,6 +990,10 @@ function bindEventHandlers() {
     syncHashFromState();
   });
 
+  if (elements.exportImageButton) {
+    elements.exportImageButton.addEventListener("click", handleExportImage);
+  }
+
   if (elements.viewTabBoard) {
     elements.viewTabBoard.addEventListener("click", () => {
       setView("board");
@@ -1356,6 +1371,144 @@ function createSimpleDeleteButton(row, modelColumnIndex) {
     applyFiltersAndRender();
   });
   return button;
+}
+
+/* ---------------- 导出图片（simple 排版，定宽 1200px） ---------------- */
+
+// 导出始终按 simple 排版：隐藏列按榜单规则剔除，操作列本就不在 state.headers 中。
+function getExportColumnIndices() {
+  const hidden = SIMPLE_HIDDEN_HEADERS_BY_CATEGORY[state.currentCategory];
+  const indices = [];
+  state.headers.forEach((header, index) => {
+    if (hidden && hidden.has(String(header ?? "").trim().toLowerCase())) return;
+    indices.push(index);
+  });
+  return indices;
+}
+
+function buildExportCell(header, rawValue, columnIndex, modelColumnIndex, isThink) {
+  const cell = {
+    text: rawValue ? formatCellForDisplay(header, rawValue) : "—",
+    sub: null,
+    tone: null,
+    bold: false,
+    logo: null,
+    badge: null,
+  };
+
+  if (columnIndex === modelColumnIndex) {
+    cell.logo = getModelLogoImage(rawValue);
+    if (isThink) cell.badge = t("table.reasoningBadge");
+    return cell;
+  }
+
+  if (state.currentCategory === "code_v3") {
+    const parsed = parseCodeV3RankGrade(rawValue);
+    if (parsed) {
+      cell.text = `${parsed.rank !== null ? `${parsed.rank}/` : ""}${parsed.grade}`;
+      cell.sub = formatCodeV3Price(parsed.price);
+      cell.tone = `grade-${parsed.gradeBase.toLowerCase()}`;
+      cell.bold = true;
+      return cell;
+    }
+    const statusClass = getCodeV3StatusClass(rawValue) || "";
+    const backgroundClass = getCodeV3CellBackgroundClass(rawValue) || "";
+    if (backgroundClass.includes("failed") || statusClass.includes("failed")) cell.tone = "failed";
+    else if (backgroundClass.includes("pending") || statusClass.includes("pending"))
+      cell.tone = "pending";
+    else if (backgroundClass.includes("pass")) cell.tone = "pass";
+    else if (statusClass.includes("skip")) cell.tone = "skip";
+    return cell;
+  }
+
+  if (String(header ?? "").trim() === "中位分数") cell.bold = true;
+  return cell;
+}
+
+function formatExportDate(date) {
+  const pad = (value) => String(value).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+function safeExportFilename(name) {
+  return String(name).replace(/[\\/:*?"<>|]+/g, "-").replace(/\s+/g, " ").trim();
+}
+
+function buildExportPayload() {
+  const indices = getExportColumnIndices();
+  const modelColumnIndex = findModelColumnIndex(state.headers);
+  // 对齐规则统一由 table-export.js 的 EXPORT_STYLE.table.valueAlign / modelAlign 决定。
+  const columns = indices.map((index) => ({
+    label: getHeaderLabel(state.headers[index]),
+    role: index === modelColumnIndex ? "model" : "value",
+  }));
+
+  const rows = state.filteredRows
+    .filter((row) => !state.deletedRowKeys.has(row.memoryKey))
+    .map((row) => ({
+      cells: indices.map((index) =>
+        buildExportCell(state.headers[index], row.cells[index], index, modelColumnIndex, row.isThink)
+      ),
+    }));
+
+  const dataset =
+    state.manifest.find((entry) => buildDatasetKey(entry) === state.currentDatasetKey) ?? null;
+  const categoryLabel = getCategoryLabel(dataset?.category ?? state.currentCategory ?? "");
+  const date = formatExportDate(new Date());
+  const sortIndex = indices.indexOf(state.sort.columnIndex);
+
+  return {
+    category: state.currentCategory,
+    columns,
+    rows,
+    sort:
+      sortIndex !== -1 && state.sort.direction
+        ? { columnIndex: sortIndex, direction: state.sort.direction }
+        : null,
+    header: {
+      title: elements.pageTitle?.textContent?.trim() || t("app.title"),
+      subtitle: elements.pageSubtitle?.textContent?.trim() || t("header.subtitle"),
+      metaLeft: [categoryLabel, dataset ? buildDatasetLabel(dataset) : ""]
+        .filter(Boolean)
+        .join(" · "),
+      metaRight: t("table.export.recordCount", { count: rows.length }),
+      date,
+    },
+    footer: {
+      left: t("table.export.source"),
+      right: t("table.export.generatedAt", { date }),
+    },
+    filename: safeExportFilename(`致知-${categoryLabel}-${dataset?.reportDate || ""}-${date}.png`),
+  };
+}
+
+async function handleExportImage() {
+  const button = elements.exportImageButton;
+  const label = elements.exportImageLabel;
+  if (!button || !label) return;
+
+  const reset = () => {
+    button.disabled = false;
+    label.textContent = t("table.export.button");
+  };
+
+  if (!state.headers.length || !state.filteredRows.length) {
+    label.textContent = t("table.export.empty");
+    window.setTimeout(reset, 1800);
+    return;
+  }
+
+  button.disabled = true;
+  label.textContent = t("table.export.busy");
+  try {
+    await exportTableImage(buildExportPayload());
+  } catch (error) {
+    console.error("Failed to export table image.", error);
+    label.textContent = t("table.export.failed");
+    await new Promise((resolve) => window.setTimeout(resolve, 1800));
+  } finally {
+    reset();
+  }
 }
 
 function resolveMobileCardLayout() {

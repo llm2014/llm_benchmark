@@ -229,6 +229,38 @@ const TRANSLATIONS = {
     "zh-CN": "删除 {{model}}",
     "en-US": "Delete {{model}}",
   },
+  "table.export.button": {
+    "zh-CN": "保存图片",
+    "en-US": "Save image",
+  },
+  "table.export.aria": {
+    "zh-CN": "按精简排版导出当前榜单为 PNG 图片",
+    "en-US": "Export the current ranking as a PNG image in simplified layout",
+  },
+  "table.export.busy": {
+    "zh-CN": "生成中…",
+    "en-US": "Generating…",
+  },
+  "table.export.failed": {
+    "zh-CN": "保存失败",
+    "en-US": "Save failed",
+  },
+  "table.export.empty": {
+    "zh-CN": "暂无可导出数据",
+    "en-US": "No rows to export",
+  },
+  "table.export.recordCount": {
+    "zh-CN": "{{count}} 条记录",
+    "en-US": "{{count}} rows",
+  },
+  "table.export.source": {
+    "zh-CN": "数据来源：llm2014.github.io/llm_benchmark/",
+    "en-US": "Source: llm2014.github.io/llm_benchmark/",
+  },
+  "table.export.generatedAt": {
+    "zh-CN": "生成于 {{date}}",
+    "en-US": "Generated {{date}}",
+  },
   "table.mobile.moreFields": {
     "zh-CN": "更多字段",
     "en-US": "More fields",
