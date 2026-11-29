@@ -74,6 +74,86 @@ export const TRENDS_SUPPORTED = new Set(
 export const TRENDS_DEFAULT_SELECTED = 6;
 export const CNY_PER_USD = 6.7;
 
+/**
+ * 价格单元格的货币规则：
+ * - 优先读取数据里的货币符号（¥ / ￥ / $）；
+ * - 没有符号时按人民币（CNY）兜底；
+ * - 展示时按界面语言统一成同一种货币（zh-CN -> CNY，en-US -> USD）。
+ */
+export const CURRENCY_HEADERS = new Set([
+  "测试成本(元)",
+  "价格(元/百万)",
+  "成本",
+  "成本(元)",
+]);
+
+const LOCALE_CURRENCY = {
+  "zh-CN": "CNY",
+  "en-US": "USD",
+};
+
+const CURRENCY_SYMBOL_TO_CODE = { "¥": "CNY", "￥": "CNY", $: "USD" };
+// 括号里的价格（Agentic 表格）与整格价格共用同一套 token 规则。
+const CURRENCY_TOKEN = "[¥￥$]?\\s*-?\\d[\\d,]*(?:\\.\\d+)?";
+const CURRENCY_VALUE_PATTERN = /^\s*([¥￥$])?\s*(-?\d[\d,]*(?:\.\d+)?)\s*$/;
+const PERFECT_GRADE_PATTERN = new RegExp(`^Perfect(?:\\(\\s*(${CURRENCY_TOKEN})\\s*\\))?$`, "i");
+const RANK_GRADE_PATTERN = new RegExp(
+  `^(.+?)\\/([ABCD])([+-]?)(?:\\(\\s*(${CURRENCY_TOKEN})\\s*\\))?$`,
+  "i"
+);
+
+export function getLocaleCurrency(locale) {
+  return LOCALE_CURRENCY[locale] || "CNY";
+}
+
+/** 解析一个价格文本。无符号时按 CNY 处理；非价格文本返回 null。 */
+export function parseCurrencyValue(value) {
+  const match = CURRENCY_VALUE_PATTERN.exec(String(value ?? "").trim());
+  if (!match) return null;
+  const amount = Number(match[2].replace(/,/g, ""));
+  if (!Number.isFinite(amount)) return null;
+  return {
+    amount,
+    amountText: match[2],
+    currency: match[1] ? CURRENCY_SYMBOL_TO_CODE[match[1]] : "CNY",
+    explicit: Boolean(match[1]),
+  };
+}
+
+export function convertCurrency(amount, from, to) {
+  if (from === to || !Number.isFinite(amount)) return amount;
+  if (from === "CNY" && to === "USD") return amount / CNY_PER_USD;
+  if (from === "USD" && to === "CNY") return amount * CNY_PER_USD;
+  return amount;
+}
+
+/** 把价格文本解析成指定货币的数值，供排序 / 图表 / 成本对比使用。 */
+export function parseCurrencyNumber(value, targetCurrency = "CNY") {
+  const parsed = parseCurrencyValue(value);
+  return parsed ? convertCurrency(parsed.amount, parsed.currency, targetCurrency) : null;
+}
+
+export function formatCurrencyAmount(amount, currency) {
+  if (!Number.isFinite(amount)) return "—";
+  const decimals = Math.abs(amount) >= 1 ? 2 : 3;
+  if (currency === "USD") return `$${amount.toFixed(decimals)}`;
+  return `¥${Number(amount.toFixed(decimals))}`;
+}
+
+/**
+ * 把价格文本格式化成当前语言的统一货币。
+ * allowBare 为真时，无符号的纯数字也按人民币参与换算；否则只处理带符号的价格。
+ */
+export function formatPriceForLocale(value, locale, { allowBare = false } = {}) {
+  const parsed = parseCurrencyValue(value);
+  if (!parsed || (!parsed.explicit && !allowBare)) return null;
+  const target = getLocaleCurrency(locale);
+  if (parsed.currency === target) {
+    return `${target === "USD" ? "$" : "¥"}${parsed.amountText}`;
+  }
+  return formatCurrencyAmount(convertCurrency(parsed.amount, parsed.currency, target), target);
+}
+
 export function median(values) {
   if (!values.length) return 0;
   const sorted = values.slice().sort((a, b) => a - b);
@@ -170,7 +250,7 @@ export function parseSortableNumber(value) {
     return null;
   }
 
-  const normalized = trimmed.replace(/[¥￥,%]/g, "").replace(/[^\d.-]/g, "");
+  const normalized = trimmed.replace(/[¥￥$,%]/g, "").replace(/[^\d.-]/g, "");
   if (!normalized || normalized === "-" || normalized === ".") return null;
   const number = Number(normalized);
   return Number.isNaN(number) ? null : number;
@@ -261,22 +341,22 @@ export function isCodeV3ProjectColumn(headers, currentCategory, columnIndex) {
 export function parseCodeV3RankGrade(value) {
   const normalized = String(value ?? "").trim();
   if (!normalized) return null;
-  const perfect = normalized.match(/^Perfect(?:\(\s*(\d+(?:\.\d+)?)\s*\))?$/i);
+  const perfect = PERFECT_GRADE_PATTERN.exec(normalized);
   if (perfect) {
     return {
       rank: null,
       grade: "Perfect",
       gradeBase: "Perfect",
-      priceCny: perfect[1] || null,
+      price: perfect[1] || null,
     };
   }
-  const match = normalized.match(/^(.+?)\/([ABCD])([+-]?)(?:\(\s*(\d+(?:\.\d+)?)\s*\))?$/i);
+  const match = RANK_GRADE_PATTERN.exec(normalized);
   if (!match) return null;
   return {
     rank: match[1].trim(),
     grade: `${match[2].toUpperCase()}${match[3] || ""}`,
     gradeBase: match[2].toUpperCase(),
-    priceCny: match[4] || null,
+    price: match[4] || null,
   };
 }
 
@@ -379,8 +459,14 @@ export function compareCodeV3SortKeys(a, b, direction) {
 export function sortRows(rows, columnIndex, direction, context) {
   const { currentCategory, headers, collator } = context;
   const isCodeV3Project = isCodeV3ProjectColumn(headers, currentCategory, columnIndex);
+  const isCurrencyColumn = CURRENCY_HEADERS.has(String(headers?.[columnIndex] ?? "").trim());
   const multiplier = direction === "desc" ? -1 : 1;
-  const parseNumber = isCodeV3Project ? parseCodeV3SortKey : parseSortableNumber;
+  // 价格列先归一化成人民币再比较，避免 ¥ / $ 混写时按面值排序。
+  const parseNumber = isCodeV3Project
+    ? parseCodeV3SortKey
+    : isCurrencyColumn
+      ? (value) => parseCurrencyNumber(value, "CNY") ?? parseSortableNumber(value)
+      : parseSortableNumber;
   const numbers = rows
     .map((row) => parseNumber(row.cells[columnIndex]))
     .filter((value) => value !== null);

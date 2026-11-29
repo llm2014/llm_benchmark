@@ -6,11 +6,11 @@ import {
   onLocaleChange,
   setLocale,
   t,
-} from "./i18n.js?v=20261119-radar-3";
+} from "./i18n.js?v=20261129-currency-1";
 import {
   CATEGORY_CHART_CONFIG,
   CATEGORY_ORDER,
-  CNY_PER_USD,
+  CURRENCY_HEADERS,
   DEFAULT_COUNTRY_FILTER,
   DEFAULT_INFERENCE_FILTER,
   HIDDEN_CATEGORIES,
@@ -22,6 +22,7 @@ import {
   buildDatasetKey,
   classifyModelCountry,
   extractCodeV3TaskId,
+  formatPriceForLocale,
   getDatasetDirectoryFromPath,
   getModelFamily,
   isCodeV3AuxiliaryHeader,
@@ -30,11 +31,12 @@ import {
   normalizeInferenceFilter,
   parseCodeV3RankGrade as parseCodeV3RankGradeValue,
   parseCsv,
+  parseCurrencyNumber,
   parseSortableNumber,
   resolveCodeV3Insight,
   sortRows as sortBenchmarkRows,
-} from "./benchmark-domain.js?v=20261119-radar-3";
-import { createCharts } from "./charts.js?v=20261119-radar-3";
+} from "./benchmark-domain.js?v=20261129-currency-1";
+import { createCharts } from "./charts.js?v=20261129-currency-1";
 
 const DATASET_TITLE_KEYS = {
   月榜: "dataset.title.monthly",
@@ -76,26 +78,14 @@ const SIMPLE_MODE = new URLSearchParams(window.location.search).has("simple");
 // Unprompted / Scaffold 属于辅助信息列，不参与任务列定宽。
 const CODEV3_TASK_HEADER_PATTERN = /\([A-Z]\)$/;
 
-// 货币本地化：数据层始终是人民币，仅展示层在英文界面按固定汇率换算。
-function formatUsd(usd) {
-  const decimals = Math.abs(usd) >= 1 ? 2 : 3;
-  return `$${usd.toFixed(decimals)}`;
-}
-
-function formatCurrencyForLocale(value) {
-  if (state.locale !== "en-US") return value;
-  const match = String(value).match(/^[¥￥]\s*(-?[\d,]+(?:\.\d+)?)$/);
-  if (!match) return value;
-  const cny = Number(match[1].replace(/,/g, ""));
-  if (Number.isNaN(cny)) return value;
-  return formatUsd(cny / CNY_PER_USD);
-}
-
+// 价格本地化：优先读取数据里的 ¥ / $，无符号按人民币兜底，
+// 再按当前界面语言统一换算成同一种货币。
 // 纯数字计数字段展示时加千分位（原始数据不变，排序/搜索不受影响）
 const THOUSANDS_SEPARATOR_HEADERS = new Set(["Token", "平均Token"]);
 
 function formatCellForDisplay(header, value) {
-  const formatted = formatCurrencyForLocale(value);
+  const isCurrencyHeader = CURRENCY_HEADERS.has(String(header ?? "").trim());
+  const formatted = formatPriceForLocale(value, state.locale, { allowBare: isCurrencyHeader }) ?? value;
   if (header && THOUSANDS_SEPARATOR_HEADERS.has(header) && /^\d+$/.test(formatted)) {
     return Number(formatted).toLocaleString("en-US");
   }
@@ -1442,10 +1432,10 @@ function parseCodeV3RankGrade(value) {
   return parseCodeV3RankGradeValue(value);
 }
 
-function formatCodeV3Price(priceCny) {
-  if (!priceCny) return null;
-  if (state.locale !== "en-US") return `¥${priceCny}`;
-  return formatUsd(Number(priceCny) / CNY_PER_USD);
+function formatCodeV3Price(price) {
+  if (!price) return null;
+  // 括号内容可能带 ¥ / $，也可能只有数字（默认人民币）。
+  return formatPriceForLocale(price, state.locale, { allowBare: true });
 }
 
 function appendCodeV3ValueContent(target, value) {
@@ -1473,7 +1463,7 @@ function appendCodeV3ValueContent(target, value) {
   score.appendChild(grade);
   result.appendChild(score);
 
-  const price = formatCodeV3Price(parsed.priceCny);
+  const price = formatCodeV3Price(parsed.price);
   if (price) {
     const priceLabel = document.createElement("span");
     priceLabel.className = "codev3-price";
@@ -2156,7 +2146,7 @@ function renderTable() {
       }
       if (columnIndex === costColumnIndex) {
         td.classList.add("cost-cell");
-        const costNumber = parseSortableNumber(cell);
+        const costNumber = parseCurrencyNumber(cell, "CNY") ?? parseSortableNumber(cell);
         if (costNumber !== null) {
           td.dataset.cost = String(costNumber);
         }

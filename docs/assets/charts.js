@@ -1,12 +1,15 @@
-import { t } from "./i18n.js?v=20261119-radar-3";
+import { t } from "./i18n.js?v=20261129-currency-1";
 import {
   CATEGORY_CHART_CONFIG,
-  CNY_PER_USD,
   TRENDS_SUPPORTED,
   buildModelTierGroups,
+  convertCurrency,
+  formatCurrencyAmount,
+  getLocaleCurrency,
   median,
+  parseCurrencyNumber,
   parseSortableNumber,
-} from "./benchmark-domain.js?v=20261119-radar-3";
+} from "./benchmark-domain.js?v=20261129-currency-1";
 
 const MODEL_LOGO_POINT_SIZE = 17;
 // Each metric owns its own canvas/figure; renderChart walks them in this order.
@@ -60,11 +63,6 @@ const SERIES_PALETTE_DARK = [
   "#93b8dc", "#d9907f", "#8fbf9f", "#c9a94f",
   "#b39ddb", "#7fb3b3", "#cf8a6f", "#9aa0ab",
 ];
-
-function formatUsd(usd) {
-  const decimals = Math.abs(usd) >= 1 ? 2 : 3;
-  return `$${usd.toFixed(decimals)}`;
-}
 
 function formatTokenTick(value) {
   const thousands = Number(value) / 1000;
@@ -930,21 +928,23 @@ export function createCharts({
       return;
     }
 
-    const xAxisIndex = swapped ? metricIndex : scoreIndex;
-    const yAxisIndex = swapped ? scoreIndex : metricIndex;
     const chartXLabel = swapped ? metricLabel : scoreLabel;
     const chartYLabel = swapped ? scoreLabel : metricLabel;
+    const chartCurrency = getLocaleCurrency(state.locale);
+    // 成本数据允许 ¥ / $ 混写：按货币符解析后统一换算到当前语言对应的货币。
+    const parseMetricValue = (value) =>
+      yAxisType === "cost"
+        ? parseCurrencyNumber(value, chartCurrency)
+        : parseSortableNumber(value);
 
     const chartData = state.filteredRows
       .map((row) => {
-        let xValue = parseSortableNumber(row.cells[xAxisIndex]);
-        let yValue = parseSortableNumber(row.cells[yAxisIndex]);
+        const scoreValue = parseSortableNumber(row.cells[scoreIndex]);
+        const metricValue = parseMetricValue(row.cells[metricIndex]);
+        const xValue = swapped ? metricValue : scoreValue;
+        const yValue = swapped ? scoreValue : metricValue;
         const modelName = row.cells[modelIndex] || "Unknown";
         if (xValue === null || yValue === null) return null;
-        if (yAxisType === "cost" && state.locale === "en-US") {
-          if (swapped) xValue /= CNY_PER_USD;
-          else yValue /= CNY_PER_USD;
-        }
         return {
           x: xValue,
           y: yValue,
@@ -1001,9 +1001,7 @@ export function createCharts({
       const metricValue = swapped ? point.x : point.y;
       const metricText =
         yAxisType === "cost"
-          ? state.locale === "en-US"
-            ? formatUsd(metricValue)
-            : `¥${metricValue}`
+          ? formatCurrencyAmount(metricValue, chartCurrency)
           : yAxisType === "token"
             ? Number(metricValue).toLocaleString("en-US")
             : `${metricValue}`;
@@ -1154,7 +1152,8 @@ export function createCharts({
     if (raw === null || raw === undefined || !Number.isFinite(raw)) return "—";
     if (dimensionKey === "token") return Number(raw).toLocaleString("en-US");
     if (dimensionKey === "cost") {
-      return state.locale === "en-US" ? formatUsd(raw / CNY_PER_USD) : `¥${raw}`;
+      const target = getLocaleCurrency(state.locale);
+      return formatCurrencyAmount(convertCurrency(raw, "CNY", target), target);
     }
     if (dimensionKey === "time") return `${raw} s`;
     return `${raw}`;
@@ -1329,7 +1328,12 @@ export function createCharts({
     // rows, so switching a filter never reshapes every other model's profile.
     const models = state.rows.map((row) => ({
       name: String(row.cells[modelIndex] ?? "").trim() || "Unknown",
-      raw: columns.map((column) => parseSortableNumber(row.cells[column.columnIndex])),
+      // 雷达图各维度统一以人民币为基准值，格式化时再按语言换算。
+      raw: columns.map((column) =>
+        column.key === "cost"
+          ? parseCurrencyNumber(row.cells[column.columnIndex], "CNY")
+          : parseSortableNumber(row.cells[column.columnIndex])
+      ),
     }));
 
     const scales = columns.map((dimension, index) => {
