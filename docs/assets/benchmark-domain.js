@@ -72,7 +72,7 @@ export const TRENDS_SUPPORTED = new Set(
 );
 
 export const TRENDS_DEFAULT_SELECTED = 6;
-export const CNY_PER_USD = 6.9;
+export const CNY_PER_USD = 6.7;
 
 export function median(values) {
   if (!values.length) return 0;
