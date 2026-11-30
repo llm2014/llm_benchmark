@@ -1,0 +1,517 @@
+{
+  "schemaVersion": 1,
+  "datasetKey": "code_v3|2026-08|0",
+  "defaultLocale": "zh-CN",
+  "rows": [
+    {
+      "rowId": "Seed-2.1-Pro 0915 (high)",
+      "tasks": [
+        {
+          "taskId": "I",
+          "lines":{
+            "zh-CN": [
+              "- UI 错位"
+            ],
+            "en-US": [
+              "- UI misalignment"
+            ]
+          }
+        },
+        {
+          "taskId": "J",
+          "lines":{
+            "zh-CN": [
+              "- 不遵循指令",
+              "- 动画细节糟糕"
+            ],
+            "en-US": [
+              "- Not following prompts",
+              "- Poor animation details"
+            ]
+          }
+        },
+        {
+          "taskId": "K",
+          "lines":{
+            "zh-CN": [
+              "+ 自测手段丰富",
+              "- 系统特性不熟悉"
+            ],
+            "en-US": [
+              "+ Various self-testing methods",
+              "- Unfamiliarity with system features"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "rowId": "MiMo-V2.6-Pro (high)",
+      "tasks": [
+        {
+          "taskId": "H",
+          "lines":{
+            "zh-CN": [
+              "- 主线功能异常，过度调试",
+              "- UI 设计粗糙"
+            ],
+            "en-US": [
+              "- Main feature bug, over debugging",
+              "- The UI design is rough"
+            ]
+          }
+        },
+        {
+          "taskId": "I",
+          "lines":{
+            "zh-CN": [
+              "- 主线功能异常"
+            ],
+            "en-US": [
+              "- Main feature bug"
+            ]
+          }
+        },
+        {
+          "taskId": "J",
+          "lines":{
+            "zh-CN": [
+              "- 轻度不遵循指令"
+            ],
+            "en-US": [
+              "- Slightly not following prompts"
+            ]
+          }
+        },
+        {
+          "taskId": "K",
+          "lines":{
+            "zh-CN": [
+              "- 主线功能不可用，无法自主解决"
+            ],
+            "en-US": [
+              "- Main feature is unavailable and cannot be resolved independently"
+            ]
+          }
+        },
+        {
+          "taskId": "M",
+          "lines": {
+            "zh-CN": [
+              "- 无法完全遵守细节要求",
+              "- 无法正确处理科学数据细节"
+            ],
+            "en-US": [
+              "- Unable to fully comply with detailed requirements",
+              "- Unable to properly handle details of scientific data"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "rowId": "Grok 4.7 (high)",
+      "tasks": [
+        {
+          "taskId": "H",
+          "lines":{
+            "zh-CN": [
+              "- 主线功能异常"
+            ],
+            "en-US": [
+              "- Main feature bug"
+            ]
+          }
+        },
+        {
+          "taskId": "J",
+          "lines":{
+            "zh-CN": [
+              "- 大量动画细节问题"
+            ],
+            "en-US": [
+              "- Lots of animation detail issues"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "rowId": "Opus 5.5 (max)",
+      "tasks": [
+        {
+          "taskId": "M",
+          "lines":{
+            "zh-CN": [
+              "+ 影视级的画面表现",
+              "+ 详细考证，丰富的表现形式",
+              "+ 完美遵循原始要求的各项细节"
+            ],
+            "en-US": [
+              "+ Cinematic-level visual presentation",
+              "+ Detailed research and rich expressive forms",
+              "+ Perfect adherence to every detail of the original prompt"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "rowId": "Haiku 5.5 (xhigh)",
+      "tasks": [
+        {
+          "taskId": "H",
+          "lines":{
+            "zh-CN":[
+              "- 效果粗糙，细节潦草"
+            ],
+            "en-US":[
+              "- The results are poorly presented and the details are sloppy"
+            ]
+          }
+        },
+        {
+          "taskId": "K",
+          "lines":{
+            "zh-CN":[
+              "- 修复 Bug 会改坏其他功能"
+            ],
+            "en-US":[
+              "- Fixing bugs may break other features"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "rowId": "Gemini 4 Argon (high)",
+      "tasks": [
+        {
+          "taskId": "H",
+          "lines":{
+            "zh-CN":[
+              "+ 高效验证",
+              "- 模型纹理粗糙"
+            ],
+            "en-US":[
+              "+ Efficient verification",
+              "- Coarse model textures"  
+            ]
+          }
+        },
+        {
+          "taskId": "J",
+          "lines":{
+            "zh-CN":[
+              "+ 高效验证",
+              "- 动画细节错误较多"
+            ],
+            "en-US":[
+              "+ Efficient verification",
+              "- Numerous errors in animation details"
+            ]
+          }
+        },
+        {
+          "taskId": "L",
+          "lines":{
+            "zh-CN":[
+              "+ 关键性能部分一次到位",
+              "- UI 细节不讲究"
+            ],
+            "en-US":[
+              "+ Key performance meets all requirements at once",
+              "- Bad UI details"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "rowId": "DeepSeek V4.1 Flash 1017 (max)",
+      "tasks": [
+        {
+          "taskId": "H",
+          "lines":{
+            "zh-CN":[
+              "+ 优秀外围 UI",
+              "+ 模型纹理精致"
+            ],
+            "en-US":[
+              "+ Excellent UI",
+              "+ Exquisite model textures"
+            ]
+          }
+        },
+        {
+          "taskId": "K",
+          "lines":{
+            "zh-CN":[
+              "+ 严密自测",
+              "+ 性能表现优秀"
+            ],
+            "en-US":[
+              "+ Rigorously tested",
+              "+ Excellent performance"
+            ]
+          }
+        },
+        {
+          "taskId": "L",
+          "lines":{
+            "zh-CN":[
+              "+ 优秀外围 UI",
+              "- 核心功能需要多轮打磨"
+            ],
+            "en-US":[
+              "+ Excellent UI",
+              "- Core features require multiple rounds of refinement"
+            ]
+          }
+        },
+        {
+          "taskId": "M",
+          "lines":{
+            "zh-CN":[
+              "- 大量细节错误"
+            ],
+            "en-US":[
+              "- Numerous detail errors"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "rowId": "Kimi-K3.1-Pro (max)",
+      "tasks": [
+        {
+          "taskId": "H",
+          "lines":{
+            "zh-CN":[
+              "+ UI 精致",
+              "- 纹理粗糙",
+              "- 一处核心功能不遵循 Prompt"
+            ],
+            "en-US":[
+              "+ Exquisite UI",
+              "- Rough textures",
+              "- One core function does not follow the prompt"
+            ]
+          }
+        },
+        {
+          "taskId": "M",
+          "lines":{
+            "zh-CN":[
+              "+ UI 精致",
+              "- 模型细节粗糙",
+              "- 缺少必要的动态元素"
+            ],
+            "en-US":[
+              "+ Exquisite UI",
+              "- Poor model details",
+              "- Missing essential dynamic elements"
+            ]
+          }
+        },
+        {
+          "taskId": "N",
+          "lines":{
+            "zh-CN":[
+              "- 不断查资料，开发效率低",
+              "- 低效自测"
+            ],
+            "en-US":[
+              "- Low development efficiency",
+              "- Inefficient self-testing"
+            ]
+          }
+        },
+        {
+          "taskId": "L",
+          "lines": {
+            "zh-CN": [
+              "- UI 错位",
+              "- 最终无法优化到 60 fps 目标"
+            ],
+            "en-US": [
+              "- UI misalignment",
+              "- Unable to optimize to 60 fps target"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "rowId": "Hy4 (high)",
+      "tasks": [
+        {
+          "taskId": "J",
+          "lines":{
+            "zh-CN":[
+              "- 动画细节错误较多"
+            ],
+            "en-US":[
+              "- Numerous errors in animation details"
+            ]
+          }
+        },
+        {
+          "taskId": "M",
+          "lines":{
+            "zh-CN":[
+              "- 模型细节粗糙",
+              "- 无法把控全部细节"
+            ],
+            "en-US":[
+              "- Poor model details",
+              "- Can’t keep track of all the details"
+            ]
+          }
+        },
+        {
+          "taskId": "N",
+          "lines":{
+            "zh-CN":[
+              "- 大量细节错误"
+            ],
+            "en-US":[
+              "- Numerous detail errors"
+            ]
+          }
+        },
+        {
+          "taskId": "L",
+          "lines": {
+            "zh-CN": [
+              "+ 核心性能一次满足",
+              "- 核心功能需要多轮打磨"
+            ],
+            "en-US": [
+              "+ Core performance meets requirements in the first round",
+              "- Core features require multiple rounds of refinement"
+            ]
+          }
+        },
+        {
+          "taskId": "O",
+          "lines": {
+            "zh-CN": [
+              "# 基本只在原地改，不会推翻重写",
+              "- 无提示修复率偏低，有提示可一次改对"
+            ],
+            "en-US": [
+              "# Mostly edits in place, never rewritten from scratch",  
+              "- Fix rate without prompts is low, but can fix most of bugs with prompts"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "rowId": "Hy4 flash (high)",
+      "tasks": [
+        {
+          "taskId": "J",
+          "lines":{
+            "zh-CN":[
+              "- 动画细节错误较多"
+            ],
+            "en-US":[
+              "- Numerous errors in animation details"
+            ]
+          }
+        },
+        {
+          "taskId": "M",
+          "lines":{
+            "zh-CN":[
+              "- 模型粗糙",
+              "- UI 过于简单且不易用"
+            ],
+            "en-US":[
+              "- Poor model details",
+              "- The UI is far too basic and not user-friendly"
+            ]
+          }
+        },
+        {
+          "taskId": "O",
+          "lines": {
+            "zh-CN": [
+              "- 改好一个问题，冒出另一个问题"
+            ],
+            "en-US": [
+              "- Fix one issue, another pops up"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "rowId": "GPT-6.2 Astra (max)",
+      "tasks": [
+        {
+          "taskId": "M",
+          "lines":{
+            "zh-CN":[
+              "+ 局部效果呈现精美",
+              "- 但不同部分之间缺乏逻辑联系",
+              "- 部分模型明显粗糙"
+            ],
+            "en-US":[
+              "+ Local details are rendered with exquisite precision",
+              "- Yet there’s a lack of logical connection between different parts",
+              "- Some models are noticeably crude"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "rowId": "GLM-5.4 (max)",
+      "tasks": [
+        {
+          "taskId": "K",
+          "lines":{
+            "zh-CN":[
+              "- 多轮修复无法调通核心功能，找不到问题点"
+            ],
+            "en-US":[
+              "- Multiple rounds of troubleshooting couldn't get the core functionality working—the root cause remains unidentified"
+            ]
+          }
+        },
+        {
+          "taskId": "M",
+          "lines":{
+            "zh-CN":[
+              "- 明显视觉硬伤未发现",
+              "- 局部效果好，但不注重整体逻辑联系",
+              "- UI 粗糙"
+            ],
+            "en-US":[
+              "- Obvious visual flaws",
+              "- Some local effects work well, but the overall logical coherence is neglected",
+              "- The UI is rough"
+            ]
+          }
+        },
+        {
+          "taskId": "O",
+          "lines": {
+            "zh-CN": [
+              "- Debug 低效",
+              "- 无法自主闭环解决问题"
+            ],
+            "en-US": [
+              "- Inefficient debugging",
+              "- Unable to independently resolve issues end-to-end"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
