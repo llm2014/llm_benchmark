@@ -512,6 +512,37 @@
           }
         }
       ]
+    },
+    {
+      "rowId": "Step 5 (max)",
+      "tasks": [
+        {
+          "taskId": "M",
+          "lines":{
+            "zh-CN":[
+              "- 模型和纹理过于简陋粗糙",
+              "- 整体布局交互糟糕"
+            ],
+            "en-US":[
+              "- The models and textures are overly simplistic and rough",
+              "- The overall layout and interactions are poor"
+            ]
+          }
+        },
+        {
+          "taskId": "O",
+          "lines": {
+            "zh-CN": [
+              "- 技术栈不熟悉，边搜资料边定位",
+              "- 无法自主闭环解决问题"
+            ],
+            "en-US": [
+              "- Unfamiliar with the tech stack; locating issues while searching for documentation",
+              "- Unable to independently resolve issues end-to-end"
+            ]
+          }
+        }
+      ]
     }
   ]
 }
