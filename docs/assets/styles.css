@@ -962,6 +962,7 @@ main {
 /* External SVG images do not inherit the page's currentColor. Keep the
  * monochrome vendor marks legible against the dark table/card background. */
 :root[data-theme="dark"] .model-logo:is(
+  [src$="/amazon.svg"],
   [src$="/anthropic.svg"],
   [src$="/dots.svg"],
   [src$="/openai.svg"],
@@ -975,6 +976,7 @@ main {
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) .model-logo:is(
+    [src$="/amazon.svg"],
     [src$="/anthropic.svg"],
     [src$="/dots.svg"],
     [src$="/openai.svg"],

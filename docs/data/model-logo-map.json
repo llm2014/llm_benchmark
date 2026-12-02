@@ -13,6 +13,7 @@
     "strategy": "match the longest leading alias, then resolve it to the canonical prefix"
   },
   "prefixToLogo": {
+    "Amazon": "assets/logo/amazon.svg",
     "Baichuan": "assets/logo/baichuan.svg",
     "Claude": "assets/logo/anthropic.svg",
     "DeepSeek": "assets/logo/deepseek.svg",
@@ -46,6 +47,9 @@
     "YI": "assets/logo/zeroone.svg"
   },
   "prefixAliases": {
+    "Amazon": [
+      "Amazon"
+    ],
     "Baichuan": [
       "Baichuan",
       "百川"
