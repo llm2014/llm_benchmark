@@ -6,7 +6,7 @@ import {
   onLocaleChange,
   setLocale,
   t,
-} from "./i18n.js?v=20261203-cover-final";
+} from "./i18n.js?v=20261203-cover-final-2";
 import {
   CATEGORY_CHART_CONFIG,
   CATEGORY_ORDER,
@@ -35,10 +35,10 @@ import {
   parseSortableNumber,
   resolveCodeV3Insight,
   sortRows as sortBenchmarkRows,
-} from "./benchmark-domain.js?v=20261203-cover-final";
-import { createCharts } from "./charts.js?v=20261203-cover-final";
-import { exportTableImage } from "./table-export.js?v=20261203-cover-final";
-import { exportCoverImage } from "./cover-export.js?v=20261203-cover-final";
+} from "./benchmark-domain.js?v=20261203-cover-final-2";
+import { createCharts } from "./charts.js?v=20261203-cover-final-2";
+import { exportTableImage } from "./table-export.js?v=20261203-cover-final-2";
+import { exportCoverImage } from "./cover-export.js?v=20261203-cover-final-2";
 
 const DATASET_TITLE_KEYS = {
   月榜: "dataset.title.monthly",
@@ -1609,18 +1609,14 @@ function buildCoverLabels() {
 }
 
 function buildCoverPayload(focusKey) {
-  const rows = coverRowsCache.slice();
-  const focusIndex = Math.max(0, rows.findIndex((row) => row.key === focusKey));
-  const focus = rows[focusIndex];
-  const ordered = [{ ...focus, isFocus: true }].concat(
-    rows.filter((_, index) => index !== focusIndex).map((row) => ({ ...row, isFocus: false }))
-  );
+  const rows = coverRowsCache.map((row) => ({ ...row, isFocus: row.key === focusKey }));
+  const focus = rows.find((row) => row.isFocus) || rows[0];
   const dataset =
     state.manifest.find((entry) => buildDatasetKey(entry) === state.currentDatasetKey) ?? null;
   const date = formatExportDate(new Date());
   return {
     focus,
-    rows: ordered,
+    rows,
     labels: buildCoverLabels(),
     filename: safeExportFilename(
       `致知-封面-${state.currentCategory}-${dataset?.reportDate || ""}-${date}.png`
