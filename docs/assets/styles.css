@@ -2105,49 +2105,203 @@ main {
   background-color: var(--color-status-bg-pending);
 }
 
-/* ---------------- 表格底部说明（档位说明） ---------------- */
+/* ---------------- 表格底部说明（档位 / 项目 / 状态） ---------------- */
 
 .table-note {
   margin-top: 14px;
-  padding: 14px 16px;
+  padding: 16px 18px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
   background: var(--color-panel);
 }
 
+.note-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.note-head-title {
+  margin: 0;
+  font-family: var(--font-family-serif);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--color-text);
+  white-space: nowrap;
+}
+
+.note-head-rule {
+  flex: 1;
+  border-top: 1px solid var(--color-border);
+}
+
+.note-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 18px 20px;
+}
+
+.table-note--single .note-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.note-col {
+  min-width: 0;
+}
+
+.note-col--projects {
+  border-left: 1px solid var(--color-border);
+  padding-left: 20px;
+}
+
 .table-note h3 {
-  margin: 0 0 8px;
+  margin: 0 0 12px;
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.04em;
   color: var(--color-text);
 }
 
-.table-note h3:not(:first-child) {
-  margin-top: 18px;
+.note-ladder-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  font-family: var(--font-family-mono);
+  font-size: 11px;
+  color: var(--color-muted);
+}
+
+.note-ladder-rule {
+  flex: 1;
+  border-top: 1px solid var(--color-border);
 }
 
 .table-note ul.grade-list {
+  display: grid;
+  gap: 7px;
   margin: 0;
-  padding: 0;
+  padding: 0 0 0 13px;
+  border-left: 2px solid var(--color-border);
   list-style: none;
 }
 
-.table-note li {
+.table-note--single .grade-list {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 20px;
+}
+
+.table-note .grade-list li {
   display: flex;
   align-items: flex-start;
-  gap: 8px;
-  margin: 6px 0;
+  gap: 9px;
   font-size: 13px;
   line-height: 1.7;
   color: var(--color-muted);
 }
 
-.table-note p {
-  margin: 8px 0 0;
-  font-size: 13px;
-  line-height: 1.8;
+.table-note ul.project-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.table-note .project-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
   color: var(--color-muted);
+}
+
+.project-key {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  background: var(--color-disabled-bg);
+  font-family: var(--font-family-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--color-muted);
+}
+
+.project-item--deprecated .project-label {
+  text-decoration: line-through;
+  opacity: 0.6;
+}
+
+.table-note p.note-footnote {
+  margin: 12px 0 0;
+  padding-top: 10px;
+  border-top: 1px dashed var(--color-border);
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--color-muted);
+}
+
+.note-footnote-tag {
+  display: inline-block;
+  margin-right: 7px;
+  padding: 0 5px;
+  border: 1px solid var(--color-border);
+  border-radius: 3px;
+  font-family: var(--font-family-mono);
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--color-muted);
+}
+
+.table-note p.note-legend {
+  margin: 12px 0 0;
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--color-muted);
+}
+
+.note-status-bar {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-border);
+}
+
+.note-status-label {
+  flex: none;
+  margin-right: 4px;
+  font-family: var(--font-family-mono);
+  font-size: 11px;
+  color: var(--color-muted);
+}
+
+.note-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 3px 9px;
+  border-radius: 4px;
+  background: var(--color-disabled-bg);
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--color-muted);
+}
+
+.table-note .note-status-pill .grade-chip {
+  min-width: 0;
+  margin-top: 0;
 }
 
 .table-note .grade-chip {
@@ -2838,5 +2992,25 @@ main {
 
   .mobile-card-row--codev3-primary .mobile-card-row-metric:nth-child(odd) {
     border-left: 0;
+  }
+}
+
+@media (max-width: 900px) {
+  .note-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .note-col--projects {
+    border-left: 0;
+    padding-top: 16px;
+    padding-left: 0;
+    border-top: 1px solid var(--color-border);
+  }
+}
+
+@media (max-width: 520px) {
+  .table-note ul.project-list,
+  .table-note--single .grade-list {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

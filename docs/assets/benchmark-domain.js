@@ -96,9 +96,10 @@ const CURRENCY_SYMBOL_TO_CODE = { "¥": "CNY", "￥": "CNY", $: "USD" };
 // 括号里的价格（Agentic 表格）与整格价格共用同一套 token 规则。
 const CURRENCY_TOKEN = "[¥￥$]?\\s*-?\\d[\\d,]*(?:\\.\\d+)?";
 const CURRENCY_VALUE_PATTERN = /^\s*([¥￥$])?\s*(-?\d[\d,]*(?:\.\d+)?)\s*$/;
-const PERFECT_GRADE_PATTERN = new RegExp(`^Perfect(?:\\(\\s*(${CURRENCY_TOKEN})\\s*\\))?$`, "i");
-const RANK_GRADE_PATTERN = new RegExp(
-  `^(.+?)\\/([ABCD])([+-]?)(?:\\(\\s*(${CURRENCY_TOKEN})\\s*\\))?$`,
+// Agentic 单元格统一语法：[m/]n[(k)] —— m=扣分数，n=档位，k=成本。
+// 一条正则覆盖 m/n(k)、m/n、n(k)、n；Perfect 与 A+/B/C… 同为 n，不再是特例。
+const CODE_V3_CELL_PATTERN = new RegExp(
+  `^(?:(.+?)\\/)?(Perfect|([ABCD])([+-]?))(?:\\(\\s*(${CURRENCY_TOKEN})\\s*\\))?$`,
   "i"
 );
 
@@ -341,22 +342,15 @@ export function isCodeV3ProjectColumn(headers, currentCategory, columnIndex) {
 export function parseCodeV3RankGrade(value) {
   const normalized = String(value ?? "").trim();
   if (!normalized) return null;
-  const perfect = PERFECT_GRADE_PATTERN.exec(normalized);
-  if (perfect) {
-    return {
-      rank: null,
-      grade: "Perfect",
-      gradeBase: "Perfect",
-      price: perfect[1] || null,
-    };
-  }
-  const match = RANK_GRADE_PATTERN.exec(normalized);
+  const match = CODE_V3_CELL_PATTERN.exec(normalized);
   if (!match) return null;
+  const isPerfect = match[3] === undefined;
+  const gradeBase = isPerfect ? "Perfect" : match[3].toUpperCase();
   return {
-    rank: match[1].trim(),
-    grade: `${match[2].toUpperCase()}${match[3] || ""}`,
-    gradeBase: match[2].toUpperCase(),
-    price: match[4] || null,
+    rank: match[1] ? match[1].trim() : null,
+    grade: isPerfect ? "Perfect" : `${gradeBase}${match[4] || ""}`,
+    gradeBase,
+    price: match[5] || null,
   };
 }
 

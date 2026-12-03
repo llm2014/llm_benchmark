@@ -6,7 +6,7 @@ import {
   onLocaleChange,
   setLocale,
   t,
-} from "./i18n.js?v=20261129-export-9";
+} from "./i18n.js?v=20261203-q-grade-2";
 import {
   CATEGORY_CHART_CONFIG,
   CATEGORY_ORDER,
@@ -35,9 +35,9 @@ import {
   parseSortableNumber,
   resolveCodeV3Insight,
   sortRows as sortBenchmarkRows,
-} from "./benchmark-domain.js?v=20261129-export-9";
-import { createCharts } from "./charts.js?v=20261129-export-9";
-import { exportTableImage } from "./table-export.js?v=20261129-export-9";
+} from "./benchmark-domain.js?v=20261203-q-grade-2";
+import { createCharts } from "./charts.js?v=20261203-q-grade-2";
+import { exportTableImage } from "./table-export.js?v=20261203-q-grade-2";
 
 const DATASET_TITLE_KEYS = {
   月榜: "dataset.title.monthly",
@@ -2581,50 +2581,84 @@ function renderTableNote() {
   }
 
   note.hidden = false;
+  note.classList.toggle("table-note--single", !hasNewMode);
 
   const gradeItems = [
-    ["perfect", t("codev3Note.perfect")],
-    ["a", t("codev3Note.gradeA")],
-    ["b", t("codev3Note.gradeB")],
-    ["c", t("codev3Note.gradeC")],
-    ["d", t("codev3Note.gradeD")],
-    ["failed", t("codev3Note.failed")],
-    ["pass", t("codev3Note.pass")],
-    ["skip", t("codev3Note.skip")],
-    ["pending", t("codev3Note.pending")],
+    ["perfect", "★", t("codev3Note.perfect")],
+    ["a", "A", t("codev3Note.gradeA")],
+    ["b", "B", t("codev3Note.gradeB")],
+    ["c", "C", t("codev3Note.gradeC")],
+    ["d", "D", t("codev3Note.gradeD")],
+    ["failed", "F", t("codev3Note.failed")],
   ];
   const gradeList = gradeItems
     .map(
-      ([tier, text]) =>
-        `<li><span class="grade-chip grade-chip--${tier}">${
-          tier.length === 1 ? tier.toUpperCase() : tier[0].toUpperCase() + tier.slice(1)
-        }</span><span>${text}</span></li>`
+      ([tier, label, text]) =>
+        `<li><span class="grade-chip grade-chip--${tier}">${label}</span><span>${text}</span></li>`
     )
     .join("");
 
-  const projectGuide = hasNewMode
+  const statusItems = [
+    ["pass", "Pass", t("codev3Note.pass")],
+    ["skip", "Skip", t("codev3Note.skip")],
+    ["pending", "Pending", t("codev3Note.pending")],
+  ];
+  const statusList = statusItems
+    .map(
+      ([tier, label, text]) =>
+        `<span class="note-status-pill"><span class="grade-chip grade-chip--${tier}">${label}</span><span>${text}</span></span>`
+    )
+    .join("");
+
+  const projectItems = [
+    ["C", "codev3Note.projectC", true],
+    ["E", "codev3Note.projectE", true],
+    ["F", "codev3Note.projectF", true],
+    ["H", "codev3Note.projectH", false],
+    ["I", "codev3Note.projectI", true],
+    ["J", "codev3Note.projectJ", false],
+    ["K", "codev3Note.projectK", false],
+    ["L", "codev3Note.projectL", false],
+    ["M", "codev3Note.projectM", false],
+    ["N", "codev3Note.projectN", false],
+    ["O", "codev3Note.projectO", false],
+    ["P", "codev3Note.projectP", false],
+    ["Q", "codev3Note.projectQ", false]
+  ];
+  const projectList = projectItems
+    .map(
+      ([code, key, deprecated]) =>
+        `<li class="project-item${deprecated ? " project-item--deprecated" : ""}">` +
+        `<span class="project-key">${code}</span>` +
+        `<span class="project-label">${t(key)}</span></li>`
+    )
+    .join("");
+
+  const projectColumn = hasNewMode
     ? [
+        `<section class="note-col note-col--projects">`,
         `<h3>${t("codev3Note.projectsTitle")}</h3>`,
-        `<p>${t("codev3Note.projectC")} (Deprecated)</p>`,
-        `<p>${t("codev3Note.projectE")} (Deprecated)</p>`,
-        `<p>${t("codev3Note.projectF")} (Deprecated)</p>`,
-        `<p>${t("codev3Note.projectH")}</p>`,
-        `<p>${t("codev3Note.projectI")} (Deprecated)</p>`,
-        `<p>${t("codev3Note.projectJ")}</p>`,
-        `<p>${t("codev3Note.projectK")}</p>`,
-        `<p>${t("codev3Note.projectL")}</p>`,
-        `<p>${t("codev3Note.projectM")}</p>`,
-        `<p>${t("codev3Note.projectN")}</p>`,
-        `<p>${t("codev3Note.projectO")}</p>`,
-        `<p>${t("codev3Note.projectP")}</p>`,
+        `<ul class="project-list">${projectList}</ul>`,
+        `</section>`,
       ].join("")
     : "";
 
   note.innerHTML = [
+    `<div class="note-head">`,
+    `<h2 class="note-head-title">${t("codev3Note.sectionTitle")}</h2>`,
+    `<span class="note-head-rule" aria-hidden="true"></span>`,
+    `</div>`,
+    `<div class="note-grid">`,
+    `<section class="note-col note-col--grades">`,
     `<h3>${t("codev3Note.title")}</h3>`,
+    `<div class="note-ladder-label"><span>${t("codev3Note.ladderLabel")}</span>`,
+    `<span class="note-ladder-rule" aria-hidden="true"></span></div>`,
     `<ul class="grade-list">${gradeList}</ul>`,
-    `<p>${t("codev3Note.halfGrade")}</p>`,
-    projectGuide,
+    `<p class="note-footnote"><span class="note-footnote-tag">${t("codev3Note.footnoteTag")}</span>${t("codev3Note.halfGrade")}</p>`,
+    `</section>`,
+    projectColumn,
+    `<div class="note-status-bar"><span class="note-status-label">${t("codev3Note.statusLabel")}</span>${statusList}</div>`,
+    `</div>`,
   ].join("");
 }
 

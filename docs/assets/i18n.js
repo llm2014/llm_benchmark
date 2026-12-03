@@ -543,43 +543,59 @@ const TRANSLATIONS = {
     "zh-CN": "档位说明",
     "en-US": "Grade Guide",
   },
+  "codev3Note.sectionTitle": {
+    "zh-CN": "评测说明",
+    "en-US": "Evaluation Notes",
+  },
+  "codev3Note.ladderLabel": {
+    "zh-CN": "能力由强到弱",
+    "en-US": "Strongest to weakest",
+  },
+  "codev3Note.statusLabel": {
+    "zh-CN": "状态标记",
+    "en-US": "Status Marks",
+  },
+  "codev3Note.footnoteTag": {
+    "zh-CN": "注",
+    "en-US": "Note",
+  },
   "codev3Note.perfect": {
-    "zh-CN": "：完整实现所有要求。",
-    "en-US": ": fully implements all requirements.",
+    "zh-CN": "完整实现所有要求。",
+    "en-US": "Fully implements all requirements.",
   },
   "codev3Note.gradeA": {
-    "zh-CN": "档：几乎不犯错，只犯微小的 UI、交互类错误。",
-    "en-US": "Grade: almost never makes mistakes — only minor UI or interaction errors.",
+    "zh-CN": "几乎不犯错，只犯微小的 UI、交互类错误。",
+    "en-US": "Almost never makes mistakes — only minor UI or interaction errors.",
   },
   "codev3Note.gradeB": {
-    "zh-CN": "档：大概率会错，但只要描述错误现象，都可以1轮修复。",
-    "en-US": "Grade: likely to make mistakes, but any described issue can be fixed in 1 round.",
+    "zh-CN": "大概率会错，但只要描述错误现象，都可以1轮修复。",
+    "en-US": "Likely to make mistakes, but any described issue can be fixed in 1 round.",
   },
   "codev3Note.gradeC": {
-    "zh-CN": "档：大概率错，但需要交互更多轮，模型能自主推进修复，无需人工提供辅助。",
+    "zh-CN": "大概率错，但需要交互更多轮，模型能自主推进修复，无需人工提供辅助。",
     "en-US":
-      "Grade: likely to make mistakes and needs more interaction rounds, but the model drives fixes autonomously without human assistance.",
+      "Likely to make mistakes and needs more interaction rounds, but the model drives fixes autonomously without human assistance.",
   },
   "codev3Note.gradeD": {
-    "zh-CN": "档：必须有人工提供大量 log、视觉描述，协助操作等才能修复问题。",
+    "zh-CN": "必须有人工提供大量 log、视觉描述，协助操作等才能修复问题。",
     "en-US":
-      "Grade: requires the human to provide extensive logs, visual descriptions, and hands-on assistance to fix issues.",
+      "Requires the human to provide extensive logs, visual descriptions, and hands-on assistance to fix issues.",
   },
   "codev3Note.failed": {
     "zh-CN": "知识或方法论不够，即便有人帮助，也无法完成任务。",
-    "en-US": "— lacks the knowledge or methodology to complete the task even with help.",
+    "en-US": "Lacks the knowledge or methodology to complete the task even with help.",
   },
   "codev3Note.pass": {
-    "zh-CN": "：前代模型已经拿到 A，不再测试。",
-    "en-US": ": a previous model version already earned an A, so it is no longer tested.",
+    "zh-CN": "前代模型已经拿到 A，不再测试。",
+    "en-US": "A previous model version already earned an A, so it is no longer tested.",
   },
   "codev3Note.skip": {
-    "zh-CN": "：各方面原因，不进行测试。",
-    "en-US": ": not tested for various reasons.",
+    "zh-CN": "各方面原因，不进行测试。",
+    "en-US": "Not tested for various reasons.",
   },
   "codev3Note.pending": {
-    "zh-CN": "：正在测试中。",
-    "en-US": ": testing in progress.",
+    "zh-CN": "正在测试中。",
+    "en-US": "Testing in progress.",
   },
   "codev3Note.halfGrade": {
     "zh-CN": "同档位中，只有少数轮次出现问题，大部分情况表现良好时，会升半档，用 B+、C+ 来表示。",
@@ -590,53 +606,61 @@ const TRANSLATIONS = {
     "zh-CN": "项目说明",
     "en-US": "Project Guide",
   },
+  "codev3Note.projectLegend": {
+    "zh-CN": "历史项目，不再用于新模型测试",
+    "en-US": "Historical projects, no longer used when testing new models",
+  },
   "codev3Note.projectC": {
-    "zh-CN": "C: MacOS App + OpenGL",
-    "en-US": "C: MacOS App + OpenGL",
+    "zh-CN": "MacOS App + OpenGL",
+    "en-US": "MacOS App + OpenGL",
   },
   "codev3Note.projectE": {
-    "zh-CN": "E: Web + WASM",
-    "en-US": "E: Web + WASM",
+    "zh-CN": "Web + WASM",
+    "en-US": "Web + WASM",
   },
   "codev3Note.projectF": {
-    "zh-CN": "F: Godot + 物理算法",
-    "en-US": "F: Godot + Physics",
+    "zh-CN": "Godot + 物理算法",
+    "en-US": "Godot + Physics",
   },
   "codev3Note.projectH": {
-    "zh-CN": "H: Web + 3D 建模",
-    "en-US": "H: Web + 3D Modeling",
+    "zh-CN": "Web + 3D 建模",
+    "en-US": "Web + 3D Modeling",
   },
   "codev3Note.projectI": {
-    "zh-CN": "I: iOS App + Rust Server",
-    "en-US": "I: iOS App + Rust Server",
+    "zh-CN": "iOS App + Rust Server",
+    "en-US": "iOS App + Rust Server",
   },
   "codev3Note.projectJ": {
-    "zh-CN": "J: Web + 2D 动画",
-    "en-US": "J: Web + 2D Animation",
+    "zh-CN": "Web + 2D 动画",
+    "en-US": "Web + 2D Animation",
   },
   "codev3Note.projectK": {
-    "zh-CN": "K: 鸿蒙 App + C++ 本地插件",
-    "en-US": "K: Harmony OS App + C++ Native",
+    "zh-CN": "鸿蒙 App + C++ 本地插件",
+    "en-US": "Harmony OS App + C++ Native",
   },
   "codev3Note.projectL": {
-    "zh-CN": "L: Metal + 图形算法优化",
-    "en-US": "L: Metal + Graphics algorithm optimization",
+    "zh-CN": "Metal + 图形算法优化",
+    "en-US": "Metal + Graphics algorithm optimization",
   },
   "codev3Note.projectM": {
-    "zh-CN": "M: 科学细节的教学可视化展示",
-    "en-US": "M: Visual presentation of scientific details for teaching",
+    "zh-CN": "科学细节的教学可视化展示",
+    "en-US": "Visual presentation of scientific details for teaching",
   },
   "codev3Note.projectN":{
-    "zh-CN": "N: Rust 桌面 App",
-    "en-US": "N: Rust Desktop App"
+    "zh-CN": "Rust 桌面 App",
+    "en-US": "Rust Desktop App"
   },
   "codev3Note.projectO":{
-    "zh-CN": "O: 无提示修复破损工程",
-    "en-US": "O: Fix broken codebase without hint"
+    "zh-CN": "无提示修复破损工程",
+    "en-US": "Fix broken codebase without hint"
   },
   "codev3Note.projectP":{
-    "zh-CN": "P: 平面排版，世界知识，美学，常识",
-    "en-US": "P: Graphic layout, general world knowledge, aesthetics, and common sense"
+    "zh-CN": "平面排版，世界知识，美学，常识",
+    "en-US": "Graphic layout, general world knowledge, aesthetics, and common sense"
+  },
+  "codev3Note.projectQ":{
+    "zh-CN": "物理仿真算法加速",
+    "en-US": "Physics Simulation Algorithms Acceleration"
   },
   "insight.task": {
     "zh-CN": "任务 {{id}}",
