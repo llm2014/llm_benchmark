@@ -260,6 +260,22 @@
       ]
     },
     {
+      "rowId": "Qwen4-Max(xhigh)",
+      "tasks": [
+        {
+          "taskId": "Q",
+          "lines":{
+            "zh-CN":[
+              "# 5.2x->5.4x"
+            ],
+            "en-US":[
+              "# 5.2x->5.4x"
+            ]
+          }
+        }
+      ]
+    },
+    {
       "rowId": "DeepSeek V4.1 Flash 1017 (max)",
       "tasks": [
         {
