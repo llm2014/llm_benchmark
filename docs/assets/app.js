@@ -6,7 +6,7 @@ import {
   onLocaleChange,
   setLocale,
   t,
-} from "./i18n.js?v=20261203-q-grade-2";
+} from "./i18n.js?v=20261203-cover-final";
 import {
   CATEGORY_CHART_CONFIG,
   CATEGORY_ORDER,
@@ -35,9 +35,10 @@ import {
   parseSortableNumber,
   resolveCodeV3Insight,
   sortRows as sortBenchmarkRows,
-} from "./benchmark-domain.js?v=20261203-q-grade-2";
-import { createCharts } from "./charts.js?v=20261203-q-grade-2";
-import { exportTableImage } from "./table-export.js?v=20261203-q-grade-2";
+} from "./benchmark-domain.js?v=20261203-cover-final";
+import { createCharts } from "./charts.js?v=20261203-cover-final";
+import { exportTableImage } from "./table-export.js?v=20261203-cover-final";
+import { exportCoverImage } from "./cover-export.js?v=20261203-cover-final";
 
 const DATASET_TITLE_KEYS = {
   月榜: "dataset.title.monthly",
@@ -240,6 +241,14 @@ const elements = {
   languageToggle: document.getElementById("languageToggle"),
   exportImageButton: document.getElementById("exportImageButton"),
   exportImageLabel: document.getElementById("exportImageLabel"),
+  exportCoverButton: document.getElementById("exportCoverButton"),
+  exportCoverLabel: document.getElementById("exportCoverLabel"),
+  coverDialog: document.getElementById("coverDialog"),
+  coverDialogTitle: document.getElementById("coverDialogTitle"),
+  coverDialogHint: document.getElementById("coverDialogHint"),
+  coverDialogList: document.getElementById("coverDialogList"),
+  coverDialogCancel: document.getElementById("coverDialogCancel"),
+  coverDialogConfirm: document.getElementById("coverDialogConfirm"),
   footerNote: document.getElementById("footerNote"),
   chartSection: document.getElementById("chartSection"),
   chartSectionHeading: document.getElementById("chartSectionHeading"),
@@ -431,6 +440,26 @@ function updateStaticCopy() {
     const exportLabel = t("table.export.aria");
     elements.exportImageButton.setAttribute("aria-label", exportLabel);
     elements.exportImageButton.title = exportLabel;
+  }
+  if (elements.exportCoverLabel) {
+    elements.exportCoverLabel.textContent = t("cover.export.button");
+  }
+  if (elements.exportCoverButton) {
+    const coverLabel = t("cover.export.aria");
+    elements.exportCoverButton.setAttribute("aria-label", coverLabel);
+    elements.exportCoverButton.title = coverLabel;
+  }
+  if (elements.coverDialogTitle) {
+    elements.coverDialogTitle.textContent = t("cover.dialog.title");
+  }
+  if (elements.coverDialogCancel) {
+    elements.coverDialogCancel.textContent = t("cover.dialog.cancel");
+  }
+  if (elements.coverDialogConfirm) {
+    elements.coverDialogConfirm.textContent = t("cover.dialog.confirm");
+  }
+  if (elements.coverDialogList) {
+    elements.coverDialogList.setAttribute("aria-label", t("cover.dialog.title"));
   }
   if (elements.footerNote) {
     elements.footerNote.textContent = t("footer.note");
@@ -993,6 +1022,25 @@ function bindEventHandlers() {
   if (elements.exportImageButton) {
     elements.exportImageButton.addEventListener("click", handleExportImage);
   }
+  if (elements.exportCoverButton) {
+    elements.exportCoverButton.addEventListener("click", handleExportCoverClick);
+  }
+  if (elements.coverDialogCancel) {
+    elements.coverDialogCancel.addEventListener("click", closeCoverDialog);
+  }
+  if (elements.coverDialogConfirm) {
+    elements.coverDialogConfirm.addEventListener("click", handleCoverDialogConfirm);
+  }
+  if (elements.coverDialog) {
+    elements.coverDialog.addEventListener("click", (event) => {
+      if (event.target.hasAttribute("data-cover-dismiss")) closeCoverDialog();
+    });
+  }
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && elements.coverDialog && !elements.coverDialog.hidden) {
+      closeCoverDialog();
+    }
+  });
 
   if (elements.viewTabBoard) {
     elements.viewTabBoard.addEventListener("click", () => {
@@ -1499,6 +1547,187 @@ async function handleExportImage() {
     await new Promise((resolve) => window.setTimeout(resolve, 1800));
   } finally {
     reset();
+  }
+}
+
+/* ---------------- 导出公众号封面（1880×800） ---------------- */
+
+const COVER_FIELD_HEADERS = {
+  logic: { median: "中位分数", cost: "测试成本(元)" },
+  vision: { median: "中位分数", cost: "成本" },
+};
+const COVER_MAX_ROWS = 6;
+let coverRowsCache = [];
+
+function getCoverFieldHeaders() {
+  return COVER_FIELD_HEADERS[state.currentCategory] || null;
+}
+
+function buildCoverRows() {
+  const fields = getCoverFieldHeaders();
+  if (!fields) return [];
+  const modelColumnIndex = findModelColumnIndex(state.headers);
+  if (modelColumnIndex < 0) return [];
+  const indices = {
+    median: state.headers.indexOf(fields.median),
+    cost: state.headers.indexOf(fields.cost),
+  };
+  const displayValue = (row, key) => {
+    const index = indices[key];
+    return index >= 0 && row.cells[index]
+      ? formatCellForDisplay(fields[key], row.cells[index])
+      : "—";
+  };
+
+  return state.filteredRows
+    .filter((row) => !state.deletedRowKeys.has(row.memoryKey))
+    .slice(0, COVER_MAX_ROWS)
+    .map((row) => {
+      const name = normalizeCellValue(row.cells[modelColumnIndex]) || t("table.mobile.unknownModel");
+      return {
+        key: row.memoryKey,
+        name,
+        logo: getModelLogoImage(name),
+        values: {
+          median: displayValue(row, "median"),
+          cost: displayValue(row, "cost"),
+        },
+      };
+    });
+}
+
+function buildCoverLabels() {
+  return {
+    mainLabel: t("cover.metric.mainLabel"),
+    cost: t("cover.metric.cost"),
+    columns: [
+      t("cover.column.model"),
+      t("cover.column.median"),
+      t("cover.column.cost"),
+    ],
+  };
+}
+
+function buildCoverPayload(focusKey) {
+  const rows = coverRowsCache.slice();
+  const focusIndex = Math.max(0, rows.findIndex((row) => row.key === focusKey));
+  const focus = rows[focusIndex];
+  const ordered = [{ ...focus, isFocus: true }].concat(
+    rows.filter((_, index) => index !== focusIndex).map((row) => ({ ...row, isFocus: false }))
+  );
+  const dataset =
+    state.manifest.find((entry) => buildDatasetKey(entry) === state.currentDatasetKey) ?? null;
+  const date = formatExportDate(new Date());
+  return {
+    focus,
+    rows: ordered,
+    labels: buildCoverLabels(),
+    filename: safeExportFilename(
+      `致知-封面-${state.currentCategory}-${dataset?.reportDate || ""}-${date}.png`
+    ),
+  };
+}
+
+function closeCoverDialog() {
+  if (elements.coverDialog) elements.coverDialog.hidden = true;
+}
+
+function openCoverDialog(rows, totalCount) {
+  const dialog = elements.coverDialog;
+  const list = elements.coverDialogList;
+  if (!dialog || !list) return;
+
+  list.innerHTML = "";
+  if (elements.coverDialogHint) {
+    elements.coverDialogHint.textContent =
+      totalCount > rows.length
+        ? t("cover.dialog.count", { count: totalCount, shown: rows.length })
+        : t("cover.dialog.hint");
+  }
+
+  rows.forEach((row, index) => {
+    const option = document.createElement("label");
+    option.className = "cover-option";
+
+    const input = document.createElement("input");
+    input.type = "radio";
+    input.name = "coverFocus";
+    input.value = row.key;
+    input.checked = index === 0;
+    option.appendChild(input);
+
+    if (row.logo) {
+      const image = document.createElement("img");
+      image.className = "cover-option-logo";
+      image.src = row.logo.src;
+      image.alt = "";
+      option.appendChild(image);
+    }
+
+    const name = document.createElement("span");
+    name.className = "cover-option-name";
+    name.textContent = row.name;
+    option.appendChild(name);
+
+    const score = document.createElement("span");
+    score.className = "cover-option-score";
+    score.textContent = row.values.median;
+    option.appendChild(score);
+
+    list.appendChild(option);
+  });
+
+  dialog.hidden = false;
+  list.querySelector("input:checked")?.focus();
+}
+
+function getSelectedCoverFocusKey() {
+  return elements.coverDialogList?.querySelector('input[name="coverFocus"]:checked')?.value ?? null;
+}
+
+function handleExportCoverClick() {
+  const label = elements.exportCoverLabel;
+  if (!label) return;
+  const restore = () => {
+    label.textContent = t("cover.export.button");
+  };
+
+  if (!getCoverFieldHeaders()) {
+    label.textContent = t("cover.export.unsupported");
+    window.setTimeout(restore, 1800);
+    return;
+  }
+
+  const total = state.filteredRows.filter(
+    (row) => !state.deletedRowKeys.has(row.memoryKey)
+  ).length;
+  coverRowsCache = buildCoverRows();
+  if (!coverRowsCache.length) {
+    label.textContent = t("cover.export.empty");
+    window.setTimeout(restore, 1800);
+    return;
+  }
+  openCoverDialog(coverRowsCache, total);
+}
+
+async function handleCoverDialogConfirm() {
+  const focusKey = getSelectedCoverFocusKey();
+  const button = elements.exportCoverButton;
+  const label = elements.exportCoverLabel;
+  if (!focusKey || !coverRowsCache.length || !button || !label) return;
+
+  closeCoverDialog();
+  button.disabled = true;
+  label.textContent = t("cover.export.busy");
+  try {
+    await exportCoverImage(buildCoverPayload(focusKey));
+  } catch (error) {
+    console.error("Failed to export cover image.", error);
+    label.textContent = t("cover.export.failed");
+    await new Promise((resolve) => window.setTimeout(resolve, 1800));
+  } finally {
+    button.disabled = false;
+    label.textContent = t("cover.export.button");
   }
 }
 

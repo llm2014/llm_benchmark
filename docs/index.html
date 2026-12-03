@@ -30,7 +30,7 @@
     />
 
     <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png" />
-    <link rel="stylesheet" href="assets/styles.css?v=20261203-q-grade-2" />
+    <link rel="stylesheet" href="assets/styles.css?v=20261203-cover-final" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -128,6 +128,12 @@
               <path d="M8 2v7.5m0 0 3-3m-3 3-3-3M2.5 12v1.5h11V12" />
             </svg>
             <span id="exportImageLabel"></span>
+          </button>
+          <button id="exportCoverButton" type="button" class="export-image-button export-cover-button" aria-label="">
+            <svg class="export-image-icon" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M2 4.5h12v7H2zM2 7.5h12M5.5 4.5v7" />
+            </svg>
+            <span id="exportCoverLabel"></span>
           </button>
         </section>
 
@@ -253,6 +259,19 @@
       <small>Vibe Coding by GPT-5.3-Codex -> Kimi K3 -> Hy4</small>
     </footer>
 
-    <script src="assets/app.js?v=20261203-q-grade-2" type="module"></script>
+    <div id="coverDialog" class="cover-dialog" hidden>
+      <div class="cover-dialog-backdrop" data-cover-dismiss></div>
+      <div class="cover-dialog-panel" role="dialog" aria-modal="true" aria-labelledby="coverDialogTitle">
+        <h2 id="coverDialogTitle" class="cover-dialog-title"></h2>
+        <p id="coverDialogHint" class="cover-dialog-hint"></p>
+        <div id="coverDialogList" class="cover-dialog-list" role="radiogroup"></div>
+        <div class="cover-dialog-actions">
+          <button id="coverDialogCancel" type="button" class="cover-dialog-button"></button>
+          <button id="coverDialogConfirm" type="button" class="cover-dialog-button cover-dialog-button--primary"></button>
+        </div>
+      </div>
+    </div>
+
+    <script src="assets/app.js?v=20261203-cover-final" type="module"></script>
   </body>
 </html>

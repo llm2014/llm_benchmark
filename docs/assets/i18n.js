@@ -257,6 +257,70 @@ const TRANSLATIONS = {
     "zh-CN": "生成于 {{date}}",
     "en-US": "Generated {{date}}",
   },
+  "cover.export.button": {
+    "zh-CN": "导出封面",
+    "en-US": "Export cover",
+  },
+  "cover.export.aria": {
+    "zh-CN": "导出 1880×800 公众号封面",
+    "en-US": "Export a 1880×800 WeChat cover image",
+  },
+  "cover.export.busy": {
+    "zh-CN": "生成中…",
+    "en-US": "Generating…",
+  },
+  "cover.export.failed": {
+    "zh-CN": "导出失败",
+    "en-US": "Export failed",
+  },
+  "cover.export.empty": {
+    "zh-CN": "暂无可导出数据",
+    "en-US": "No rows to export",
+  },
+  "cover.export.unsupported": {
+    "zh-CN": "该榜单不支持封面",
+    "en-US": "Cover unavailable here",
+  },
+  "cover.dialog.title": {
+    "zh-CN": "选择焦点模型",
+    "en-US": "Choose focus model",
+  },
+  "cover.dialog.hint": {
+    "zh-CN": "仅显示当前保留的模型，最多 6 个参与对照",
+    "en-US": "Only remaining rows; up to 6 shown in comparison",
+  },
+  "cover.dialog.count": {
+    "zh-CN": "当前保留 {{count}} 个模型，按当前排序取前 {{shown}} 个",
+    "en-US": "{{count}} models remaining; top {{shown}} by current sort",
+  },
+  "cover.dialog.cancel": {
+    "zh-CN": "取消",
+    "en-US": "Cancel",
+  },
+  "cover.dialog.confirm": {
+    "zh-CN": "导出",
+    "en-US": "Export",
+  },
+  "cover.metric.mainLabel": {
+    "zh-CN": "中位分 / MEDIAN SCORE",
+    "en-US": "MEDIAN SCORE",
+  },
+  "cover.metric.cost": {
+    "zh-CN": "成本",
+    "en-US": "Cost",
+  },
+  "cover.column.model": {
+    "zh-CN": "模型",
+    "en-US": "Model",
+  },
+  "cover.column.median": {
+    "zh-CN": "中位",
+    "en-US": "Median",
+  },
+  "cover.column.cost": {
+    "zh-CN": "成本",
+    "en-US": "Cost",
+  },
   "table.mobile.moreFields": {
     "zh-CN": "更多字段",
     "en-US": "More fields",
