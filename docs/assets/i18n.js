@@ -606,10 +606,6 @@ const TRANSLATIONS = {
     "zh-CN": "项目说明",
     "en-US": "Project Guide",
   },
-  "codev3Note.projectLegend": {
-    "zh-CN": "历史项目，不再用于新模型测试",
-    "en-US": "Historical projects, no longer used when testing new models",
-  },
   "codev3Note.projectC": {
     "zh-CN": "MacOS App + OpenGL",
     "en-US": "MacOS App + OpenGL",

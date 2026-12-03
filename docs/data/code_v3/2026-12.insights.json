@@ -228,6 +228,38 @@
       ]
     },
     {
+      "rowId": "Gemini 4 Hydrogen (high)",
+      "tasks": [
+        {
+          "taskId": "Q",
+          "lines":{
+            "zh-CN":[
+              "# 34x->36.4x"
+            ],
+            "en-US":[
+              "# 34x->36.4x"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "rowId": "Gemini 4 Neon (xhigh)",
+      "tasks": [
+        {
+          "taskId": "Q",
+          "lines":{
+            "zh-CN":[
+              "# 154.9x->176x"
+            ],
+            "en-US":[
+              "# 154.9x->176x"
+            ]
+          }
+        }
+      ]
+    },
+    {
       "rowId": "DeepSeek V4.1 Flash 1017 (max)",
       "tasks": [
         {
@@ -277,6 +309,17 @@
             ],
             "en-US":[
               "- Numerous detail errors"
+            ]
+          }
+        },
+        {
+          "taskId": "Q",
+          "lines":{
+            "zh-CN":[
+              "# 16.24x->16.6x"
+            ],
+            "en-US":[
+              "# 16.24x->16.6x"
             ]
           }
         }
@@ -338,6 +381,17 @@
             "en-US": [
               "- UI misalignment",
               "- Unable to optimize to 60 fps target"
+            ]
+          }
+        },
+        {
+          "taskId": "Q",
+          "lines":{
+            "zh-CN":[
+              "# 2.8x->5.8x"
+            ],
+            "en-US":[
+              "# 2.8x->5.8x"
             ]
           }
         }
@@ -406,6 +460,17 @@
               "- Fix rate without prompts is low, but can fix most of bugs with prompts"
             ]
           }
+        },
+        {
+          "taskId": "Q",
+          "lines":{
+            "zh-CN":[
+              "# 19.4x->21.3x"
+            ],
+            "en-US":[
+              "# 19.4x->21.3x"
+            ]
+          }
         }
       ]
     },
@@ -466,6 +531,17 @@
               "- Some models are noticeably crude"
             ]
           }
+        },
+        {
+          "taskId": "Q",
+          "lines":{
+            "zh-CN":[
+              "# 22.5x->45x"
+            ],
+            "en-US":[
+              "# 22.5x->45x"
+            ]
+          }
         }
       ]
     },
@@ -508,6 +584,17 @@
             "en-US": [
               "- Inefficient debugging",
               "- Unable to independently resolve issues end-to-end"
+            ]
+          }
+        },
+        {
+          "taskId": "Q",
+          "lines":{
+            "zh-CN":[
+              "# 9.7x->10.4"
+            ],
+            "en-US":[
+              "# 9.7x->10.4"
             ]
           }
         }
