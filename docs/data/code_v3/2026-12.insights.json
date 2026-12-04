@@ -279,6 +279,32 @@
       "rowId": "MiniMax-M4 (max)",
       "tasks": [
         {
+          "taskId": "O",
+          "lines":{
+            "zh-CN":[
+              "- 无法自主修复核心功能",
+              "- 缺少 Bug 直觉"
+            ],
+            "en-US":[
+              "- Inability to autonomously fix core functions",
+              "- Lack of bug location intuition"
+            ]
+          }
+        },
+        {
+          "taskId": "M",
+          "lines":{
+            "zh-CN":[
+              "+ 精致表现力",
+              "- 不重视细节逻辑联系"
+            ],
+            "en-US":[
+              "+ Refined Expressiveness",
+              "- Lack of Attention to Logical Connections in Details"
+            ]
+          }
+        },
+        {
           "taskId": "Q",
           "lines":{
             "zh-CN":[
@@ -286,6 +312,19 @@
             ],
             "en-US":[
               "# 12x->13x"
+            ]
+          }
+        },
+        {
+          "taskId": "P",
+          "lines":{
+            "zh-CN":[
+              "+ 知识运用能力尚可",
+              "- 排版能力不足，结构固化，呆板"
+            ],
+            "en-US":[
+              "+ Knowledge application skills are fairly adequate",
+              "- Layout capabilities are insufficient; structure is rigid and inflexible"
             ]
           }
         }
