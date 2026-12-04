@@ -276,6 +276,22 @@
       ]
     },
     {
+      "rowId": "MiniMax-M4 (max)",
+      "tasks": [
+        {
+          "taskId": "Q",
+          "lines":{
+            "zh-CN":[
+              "# 12x->13x"
+            ],
+            "en-US":[
+              "# 12x->13x"
+            ]
+          }
+        }
+      ]
+    },
+    {
       "rowId": "DeepSeek V4.1 Flash 1017 (max)",
       "tasks": [
         {
