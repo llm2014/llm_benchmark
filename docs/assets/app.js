@@ -913,6 +913,7 @@ function appendModelNameContent(target, modelName) {
   const label = document.createElement("span");
   label.className = "model-name-label";
   label.textContent = modelName;
+  label.title = modelName;
   content.appendChild(label);
   target.appendChild(content);
 }
@@ -1135,6 +1136,7 @@ function bindEventHandlers() {
     "scroll",
     () => {
       syncStickyTableHeaderScroll();
+      updateCodeV3ScrollState();
       hideCodeV3InsightPopover();
     },
     { passive: true }
@@ -1816,11 +1818,50 @@ function getCodeV3GradeCellClass(value) {
 // Agentic 表格的列分类：模型列 / 任务列（带任务编号）/ 辅助信息列。
 function getCodeV3ColumnClasses(header, columnIndex, modelColumnIndex) {
   if (columnIndex === modelColumnIndex) return ["codev3-model-column"];
+  const raw = String(header ?? "").trim();
+  const normalized = raw.toLowerCase();
   const classes = ["codev3-fixed-column"];
-  if (CODEV3_TASK_HEADER_PATTERN.test(String(header ?? "").trim())) {
+  if (CODEV3_TASK_HEADER_PATTERN.test(raw)) {
     classes.push("codev3-task-column");
+  } else if (normalized === "scaffold") {
+    classes.push("codev3-scaffold-column");
+  } else if (normalized === "unprompted") {
+    classes.push("codev3-unprompted-column");
   }
   return classes;
+}
+
+function renderCodeV3TaskHeader(th, label, sortIndicator) {
+  const match = /^(.*?)\s*(\([A-Z]\))$/.exec(String(label ?? "").trim());
+  if (!match) {
+    th.textContent = label;
+    if (sortIndicator) th.appendChild(sortIndicator);
+    return;
+  }
+
+  const stack = document.createElement("span");
+  stack.className = "codev3-th-stack";
+
+  const name = document.createElement("span");
+  name.className = "codev3-th-name";
+  name.textContent = match[1];
+  stack.appendChild(name);
+
+  const meta = document.createElement("span");
+  meta.className = "codev3-th-meta";
+
+  const taskId = document.createElement("span");
+  taskId.className = "codev3-th-id";
+  taskId.textContent = match[2];
+  meta.appendChild(taskId);
+
+  if (sortIndicator) {
+    meta.appendChild(sortIndicator);
+  }
+
+  stack.appendChild(meta);
+  th.title = label;
+  th.appendChild(stack);
 }
 
 function getCodeV3CellBackgroundClass(value) {
@@ -2508,7 +2549,8 @@ function renderTable() {
   state.headers.forEach((header, index) => {
     if (isSimpleHiddenHeader(header)) return;
     const th = document.createElement("th");
-    th.textContent = getHeaderLabel(header);
+    const label = getHeaderLabel(header);
+    const isTaskColumn = isCodeV3Table && CODEV3_TASK_HEADER_PATTERN.test(String(header ?? "").trim());
     if (isCodeV3Table) {
       th.classList.add(...getCodeV3ColumnClasses(header, index, modelColumnIndex));
     }
@@ -2516,15 +2558,22 @@ function renderTable() {
     th.addEventListener("click", () => toggleSort(index));
 
     const isActive = state.sort.columnIndex === index;
+    let indicator = null;
     if (isActive && state.sort.direction) {
       th.classList.add("sorted");
-      const indicator = document.createElement("span");
+      indicator = document.createElement("span");
       indicator.className = "sort-indicator";
       indicator.textContent = state.sort.direction === "asc" ? "↑" : "↓";
-      th.appendChild(indicator);
       th.setAttribute("aria-sort", state.sort.direction === "asc" ? "ascending" : "descending");
     } else {
       th.setAttribute("aria-sort", "none");
+    }
+
+    if (isTaskColumn) {
+      renderCodeV3TaskHeader(th, label, indicator);
+    } else {
+      th.textContent = label;
+      if (indicator) th.appendChild(indicator);
     }
 
     headerRow.appendChild(th);
@@ -2803,11 +2852,16 @@ function prepareStickyTableHeader() {
 
   const resizeObserver =
     typeof ResizeObserver === "function"
-      ? new ResizeObserver(() => syncStickyTableHeaderColumnWidths(table, clonedTable))
+      ? new ResizeObserver(() => {
+          syncStickyTableHeaderColumnWidths(table, clonedTable);
+          updateCodeV3ScrollState();
+        })
       : null;
   resizeObserver?.observe(table);
+  resizeObserver?.observe(container);
   stickyHeader.cleanupStickyHeader = () => resizeObserver?.disconnect();
   syncStickyTableHeaderScroll();
+  updateCodeV3ScrollState();
 }
 
 function syncStickyTableHeaderColumnWidths(sourceTable, clonedTable) {
@@ -2831,11 +2885,28 @@ function syncStickyTableHeaderColumnWidths(sourceTable, clonedTable) {
 
 function cleanupStickyTableHeader() {
   const stickyHeader = elements.tableStickyScope?.querySelector(".sticky-table-header");
-  if (!stickyHeader) return;
-  if (typeof stickyHeader.cleanupStickyHeader === "function") {
-    stickyHeader.cleanupStickyHeader();
+  if (stickyHeader) {
+    if (typeof stickyHeader.cleanupStickyHeader === "function") {
+      stickyHeader.cleanupStickyHeader();
+    }
+    stickyHeader.remove();
   }
-  stickyHeader.remove();
+  elements.tableStickyScope?.classList.remove("is-scrolled-left", "has-scroll-right");
+}
+
+function updateCodeV3ScrollState() {
+  const scope = elements.tableStickyScope;
+  const container = elements.tableContainer;
+  if (!scope || !container || !container.classList.contains("table-container--codev3")) {
+    scope?.classList.remove("is-scrolled-left", "has-scroll-right");
+    return;
+  }
+  const maxScrollLeft = container.scrollWidth - container.clientWidth;
+  scope.classList.toggle("is-scrolled-left", container.scrollLeft > 2);
+  scope.classList.toggle(
+    "has-scroll-right",
+    maxScrollLeft > 2 && container.scrollLeft < maxScrollLeft - 2
+  );
 }
 
 function syncStickyTableHeaderScroll() {
