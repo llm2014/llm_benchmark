@@ -303,6 +303,10 @@
   box-sizing: border-box;
 }
 
+html {
+  scrollbar-gutter: stable;
+}
+
 html,
 body {
   margin: 0;
@@ -459,7 +463,7 @@ a:hover {
 
 main {
   padding: 0 24px 56px;
-  max-width: 1350px;
+  max-width: 1440px;
   margin: 0 auto;
 }
 
@@ -856,12 +860,32 @@ main {
 }
 
 .table-sticky-scope {
+  position: relative;
   display: grid;
 }
 
 /* 仅约束支持内部横向滚动的 Agentic 表格，其他榜单保持原有溢出行为。 */
 .table-sticky-scope:has(> .table-container--codev3) {
   grid-template-columns: minmax(0, 1fr);
+}
+
+.table-sticky-scope::after {
+  content: "";
+  position: absolute;
+  z-index: 6;
+  top: 1px;
+  right: 1px;
+  bottom: 1px;
+  width: 28px;
+  border-radius: 0 calc(var(--radius) - 1px) calc(var(--radius) - 1px) 0;
+  background: linear-gradient(to left, var(--color-panel) 10%, transparent 100%);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+
+.table-sticky-scope.has-scroll-right::after {
+  opacity: 0.94;
 }
 
 .table-sticky-scope > .table-container,
@@ -1040,6 +1064,15 @@ main {
    互相叠压；价格是 0.68em，跟着正文放大会把格子撑爆。 */
 .table-container table.simple-mode-table.codev3-table th:not(.codev3-task-column) {
   font-size: 12.5px;
+}
+
+.table-container table.simple-mode-table.codev3-table .codev3-th-name {
+  font-size: 11.5px;
+}
+
+.table-container table.simple-mode-table.codev3-table .codev3-th-meta,
+.table-container table.simple-mode-table.codev3-table .codev3-th-meta .sort-indicator {
+  font-size: 10.5px;
 }
 
 .table-container table.simple-mode-table.codev3-table .codev3-price {
@@ -1276,13 +1309,33 @@ main {
 .table-container--codev3 .codev3-model-column {
   position: sticky;
   left: 0;
-  min-width: 250px;
-  width: 250px;
-  max-width: 250px;
+  min-width: 236px;
+  width: 236px;
+  max-width: 236px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   box-shadow: 1px 0 0 var(--color-border);
+}
+
+.table-container--codev3 th.codev3-model-column,
+.table-container--codev3 td.codev3-model-column {
+  padding-left: 12px;
+  padding-right: 10px;
+}
+
+.table-sticky-scope.is-scrolled-left .table-container--codev3 .codev3-model-column {
+  box-shadow:
+    1px 0 0 var(--color-border),
+    8px 0 14px -8px rgba(0, 0, 0, 0.16);
+}
+
+.table-container--codev3 .model-name-content {
+  gap: 6px;
+}
+
+.table-container--codev3 .think-badge {
+  margin-left: 6px;
 }
 
 .table-container--codev3 td.codev3-model-column .model-name-label {
@@ -1311,37 +1364,99 @@ main {
 }
 
 .table-container--codev3 .codev3-fixed-column {
-  min-width: 130px;
-  width: 130px;
-  max-width: 130px;
+  min-width: 104px;
+  width: 104px;
+  max-width: 104px;
 }
 
-/* 任务列（Simple Model(H)、iOS+Server(I) 等带任务编号的列）固定 100px，
-   即 Retina 2 倍屏上量到的 200 物理像素。左右内边距同步收到 4px：
-   100 - 4(透明边框) - 8(padding) = 88px 内容区，恰好容下「4/A+ ¥341.72」。 */
-.table-container--codev3 .codev3-task-column {
-  min-width: 100px;
-  width: 100px;
-  max-width: 100px;
+.table-container--codev3 .codev3-scaffold-column {
+  min-width: 104px;
+  width: 104px;
+  max-width: 104px;
+}
+
+.table-container--codev3 th.codev3-scaffold-column,
+.table-container--codev3 td.codev3-scaffold-column {
+  padding-left: 6px;
+  padding-right: 6px;
+}
+
+.table-container--codev3 tbody td.codev3-scaffold-column {
+  font-size: 13px;
+  text-align: center;
+}
+
+.table-container--codev3 .codev3-unprompted-column {
+  min-width: 88px;
+  width: 88px;
+  max-width: 88px;
+}
+
+.table-container--codev3 th.codev3-unprompted-column,
+.table-container--codev3 td.codev3-unprompted-column {
   padding-left: 4px;
   padding-right: 4px;
 }
 
+.table-container--codev3 tbody td.codev3-unprompted-column {
+  text-align: center;
+}
+
+/* 任务列（Simple Model(H)、Optimization(Q) 等）表头拆成「任务名 + (编号)」两行后，
+   列宽收紧到 88px（内容区 80px），可多容纳 2~3 个新任务列而无需横向滚动。 */
+.table-container--codev3 .codev3-task-column {
+  min-width: 88px;
+  width: 88px;
+  max-width: 88px;
+}
+
+.table-container--codev3 td.codev3-task-column {
+  padding-left: 3px;
+  padding-right: 3px;
+}
+
 /* 表头基线与「推理」对齐：顶部不留边框、底部换成 1px 深色分隔线，
-   行高因此回到 11 + 20 + 11 + 1 = 43px，与「推理」表头一致。 */
+   行高保持约 43px，切换 tab 时表头不跳动。 */
 .table-container--codev3 thead th {
   border-top: 0;
   border-bottom: 1px solid var(--color-rule);
 }
 
-/* 100px 任务列放不下 12.5px / 0.05em 的「Simple Model(H)」（需 108px），
-   收到 12px 并取消字距后可单行放下，避免表头折成两行把行高撑到 57px。 */
 .table-container--codev3 thead th.codev3-task-column {
   white-space: nowrap;
   letter-spacing: 0;
-  font-size: 12px;
-  padding-left: 2px;
-  padding-right: 2px;
+  padding: 6px 2px 5px;
+}
+
+.codev3-th-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  line-height: 1.15;
+}
+
+.codev3-th-name {
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.codev3-th-meta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  font-size: 10.5px;
+  font-weight: 500;
+  color: var(--color-muted);
+  letter-spacing: 0.01em;
+}
+
+.codev3-th-meta .sort-indicator {
+  margin-left: 0;
+  font-size: 10.5px;
 }
 
 /* 纯状态文字（Pass / Failed / Skip / Pending）在单元格内居中显示；
@@ -1353,22 +1468,13 @@ main {
   text-align: center;
 }
 
-/* 宽屏按完整模型名分配列宽；窄屏仍使用 250px 冻结列和横向滚动。
-   版面宽度已与「推理」统一到 main 的 1350px，任务列定宽后表格会略宽于版面
-   （2026-11 有 8 个任务列时约 1384px > 1302px），仍由容器内横向滚动承接。 */
+/* 宽屏适当放宽模型列到 260px，超长模型名走省略号 + title 悬浮完整显示，
+   不再由单个极长名称把整列撑到 320px+ 挤压任务列空间。 */
 @media (min-width: 1350px) {
-  #tableContainer.table-container--codev3 table {
-    table-layout: auto;
-  }
-
-  #tableContainer.table-container--codev3 .codev3-model-column {
-    width: auto;
-    max-width: none;
-  }
-
-  #tableContainer.table-container--codev3 .model-cell-content {
-    width: max-content;
-    max-width: none;
+  .table-container--codev3 .codev3-model-column {
+    min-width: 260px;
+    width: 260px;
+    max-width: 260px;
   }
 }
 
