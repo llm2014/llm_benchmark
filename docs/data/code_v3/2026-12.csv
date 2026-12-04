@@ -8,8 +8,8 @@ Gemini 4 Hydrogen (high),6/B+($0.89),10/B($1.23),Pass,Skip,10/B($1.23),13/B($2.3
 MiniMax-M4 (max),4/A(16.99),7/A(56.79),Pending,Pending,7/A(68.01),Pending,22/C(16.79),24/C+(49.44),C(17.97),Claude Code,1
 Gemini 4 Argon (high),10/B($0.85),11/B($1.23),5/A($3.03),13/C+($4.87),Skip,13/B($3.55),Skip,Skip,Skip,OpenCode CLI,1
 DeepSeek V4.1 Flash 1017 (max),10/B+(5.88),17/B(10.77),4/A+(21.83),14/C+(12.01),13/B(6.21),12/B(12.32),19/D+(6.07),Skip,C(2.53),DSH,1
-GLM-5.4 (max),6/B+(72.76),14/B(222.77),Failed,Skip,22/B(309.51),Skip,22/D(168.09),30/C+(144.04),C(69.62),Claude Code,1
 Hy4 (high),10/B(11.21),14/B(21.38),3/A+(41.46),13/C(37.37),18/B(65.68),15/C+(88.78),18/C(31.23),58/D(25.48),C+(25.06),Claude Code,1
+GLM-5.4 (max),6/B+(72.76),14/B(222.77),Failed,Skip,22/B(309.51),Skip,22/D(168.09),30/C+(144.04),C(69.62),Claude Code,1
 Kimi-K3.1-Pro (max),5/B+(12.60),17/B(38.77),11/B(80.81),13/D+(110.89),16/B(25.80),23/C(221.21),26/D(213.92),Skip,D(54.30),Kimi Code,1
 Qwen4-Max(xhigh),10/B(8.91),20/C(21.68),8/B(15.71),Skip,19/C(23.31),Skip,20/C(23.96),46/C(5.91),D(11.07),Claude Code,1
 Grok 4.7 (high),8/B($7.81),14/C+($4.77),12/C+($20.21),Skip,Skip,Skip,Skip,Skip,Skip,Grok Build,1
