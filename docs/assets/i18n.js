@@ -742,9 +742,124 @@ const TRANSLATIONS = {
     "zh-CN": "发现",
     "en-US": "Finding",
   },
-  "meta.codev3CellFormat": {
-    "zh-CN": "1/A 代表扣分数/档位",
-    "en-US": "1/A means deduction points / grade",
+  "meta.gradeGuideTrigger": {
+    "zh-CN": "如何解读？",
+    "en-US": "How to read?",
+  },
+  "gradeGuide.kicker": {
+    "zh-CN": "单元格示例 · 1/A",
+    "en-US": "Example cell · 1/A",
+  },
+  "gradeGuide.title": {
+    "zh-CN": "如何解读？",
+    "en-US": "How to read?",
+  },
+  "gradeGuide.lede": {
+    "zh-CN": "分数是扣分点，代表犯错的数量。档位代表人工参与的深度，参与越多档位越低。",
+    "en-US":
+      "The score counts deduction points — the number of mistakes made. The grade reflects how deeply a human must get involved: the more involvement, the lower the grade.",
+  },
+  "gradeGuide.featurePoints": {
+    "zh-CN": "4 个功能点",
+    "en-US": "4 feature points",
+  },
+  "gradeGuide.featurePointLabel": {
+    "zh-CN": "功能点 {{n}}：{{state}}",
+    "en-US": "Feature {{n}}: {{state}}",
+  },
+  "gradeGuide.point.ok": {
+    "zh-CN": "通过",
+    "en-US": "Pass",
+  },
+  "gradeGuide.point.fail": {
+    "zh-CN": "未通过",
+    "en-US": "Failed",
+  },
+  "gradeGuide.point.question": {
+    "zh-CN": "存疑",
+    "en-US": "Questionable",
+  },
+  "gradeGuide.minorIssue": {
+    "zh-CN": "↖ 小问题",
+    "en-US": "↖ Minor issue",
+  },
+  "gradeGuide.noRounds": {
+    "zh-CN": "无需人工反馈",
+    "en-US": "No human feedback needed",
+  },
+  "gradeGuide.round1": {
+    "zh-CN": "人工反馈第一轮",
+    "en-US": "Human feedback · round 1",
+  },
+  "gradeGuide.autonomous": {
+    "zh-CN": "模型自主推进",
+    "en-US": "Model drives the next rounds",
+  },
+  "gradeGuide.humanLogs": {
+    "zh-CN": "人工提供 log / 视觉描述",
+    "en-US": "Human supplies logs / visuals",
+  },
+  "gradeGuide.roundStuck": {
+    "zh-CN": "协助操作 · 仍有 1 个 bug",
+    "en-US": "Hands-on help · 1 bug remains",
+  },
+  "gradeGuide.a.title": {
+    "zh-CN": "几乎不犯错",
+    "en-US": "Almost flawless",
+  },
+  "gradeGuide.a.tag": {
+    "zh-CN": "无需反馈",
+    "en-US": "No feedback",
+  },
+  "gradeGuide.a.alt": {
+    "zh-CN": "4 个功能点中 3 个通过，1 个只有小问题，无需人工反馈。",
+    "en-US": "Of 4 feature points, 3 pass and 1 has only a minor issue; no human feedback needed.",
+  },
+  "gradeGuide.b.title": {
+    "zh-CN": "描述即可修",
+    "en-US": "One round to fix",
+  },
+  "gradeGuide.b.tag": {
+    "zh-CN": "1 轮反馈",
+    "en-US": "1 round",
+  },
+  "gradeGuide.b.alt": {
+    "zh-CN": "4 个功能点中 1 个未通过；人工反馈第一轮后 4 个全部通过。",
+    "en-US": "1 of 4 feature points fails; after human feedback round 1, all 4 pass.",
+  },
+  "gradeGuide.c.title": {
+    "zh-CN": "多轮自主推进",
+    "en-US": "Multi-round, self-driven",
+  },
+  "gradeGuide.c.tag": {
+    "zh-CN": "多轮 · 无需辅助",
+    "en-US": "Multi-round, no hand-holding",
+  },
+  "gradeGuide.c.alt": {
+    "zh-CN": "4 个功能点中 2 个未通过；人工反馈第一轮修好 1 个，之后模型自主推进，4 个全部通过。",
+    "en-US":
+      "2 of 4 feature points fail; human feedback round 1 fixes one, then the model drives the remaining rounds until all 4 pass.",
+  },
+  "gradeGuide.d.title": {
+    "zh-CN": "需大量人工辅助",
+    "en-US": "Heavy human assistance",
+  },
+  "gradeGuide.d.tag": {
+    "zh-CN": "全程人工介入",
+    "en-US": "Human-assisted throughout",
+  },
+  "gradeGuide.d.alt": {
+    "zh-CN": "4 个功能点中 3 个未通过；人工持续提供 log、视觉描述并协助操作后，仍留下 1 个改不完的 bug。",
+    "en-US":
+      "3 of 4 feature points fail; even after the human keeps supplying logs, visual descriptions and hands-on help, one bug remains unresolved.",
+  },
+  "gradeGuide.footnoteHint": {
+    "zh-CN": "★ / F 档与状态标记见表格下方「评测说明」。",
+    "en-US": "See Evaluation Notes below the table for ★ / F and status marks.",
+  },
+  "gradeGuide.close": {
+    "zh-CN": "关闭解读卡片",
+    "en-US": "Close guide",
   },
 };
 

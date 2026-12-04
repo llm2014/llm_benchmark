@@ -6,7 +6,7 @@ import {
   onLocaleChange,
   setLocale,
   t,
-} from "./i18n.js?v=20261203-cover-final-2";
+} from "./i18n.js?v=20261205-grade-guide-2";
 import {
   CATEGORY_CHART_CONFIG,
   CATEGORY_ORDER,
@@ -35,10 +35,10 @@ import {
   parseSortableNumber,
   resolveCodeV3Insight,
   sortRows as sortBenchmarkRows,
-} from "./benchmark-domain.js?v=20261203-cover-final-2";
-import { createCharts } from "./charts.js?v=20261203-cover-final-2";
-import { exportTableImage } from "./table-export.js?v=20261203-cover-final-2";
-import { exportCoverImage } from "./cover-export.js?v=20261203-cover-final-2";
+} from "./benchmark-domain.js?v=20261205-grade-guide-2";
+import { createCharts } from "./charts.js?v=20261205-grade-guide-2";
+import { exportTableImage } from "./table-export.js?v=20261205-grade-guide-2";
+import { exportCoverImage } from "./cover-export.js?v=20261205-grade-guide-2";
 
 const DATASET_TITLE_KEYS = {
   月榜: "dataset.title.monthly",
@@ -286,6 +286,7 @@ let insightPopover = null;
 let insightBackdrop = null;
 let activeInsightCell = null;
 
+initializeExportButtonsVisibility();
 initializeLocaleUi();
 initializeThemeUi();
 
@@ -293,6 +294,15 @@ init().catch((error) => {
   console.error(error);
   showPlaceholder(t("placeholders.loadingError"));
 });
+
+// 「保存图片」与「导出封面」是 ?simple 模式的配图工具，常规视图不展示。
+// 按钮在 HTML 中默认 hidden，避免脚本执行前短暂闪现；仅 simple 模式解除。
+function initializeExportButtonsVisibility() {
+  if (!SIMPLE_MODE) return;
+  for (const button of [elements.exportImageButton, elements.exportCoverButton]) {
+    if (button) button.hidden = false;
+  }
+}
 
 function createCollator(locale) {
   try {
@@ -976,6 +986,25 @@ function getHeaderLabel(header) {
 }
 
 function bindEventHandlers() {
+  ensureGradeGuide();
+  elements.datasetMeta.addEventListener("click", (event) => {
+    const trigger = event.target.closest(".meta-guide-trigger");
+    if (!trigger) return;
+    toggleGradeGuide(trigger);
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && isGradeGuideOpen()) {
+      hideGradeGuide({ restoreFocus: true });
+    }
+  });
+  const repositionGradeGuide = (event) => {
+    // 卡片自身滚动不应触发重定位，否则会出现抖动。
+    if (event?.target instanceof Node && gradeGuideRoot?.contains(event.target)) return;
+    if (isGradeGuideOpen()) positionGradeGuide(gradeGuideTrigger);
+  };
+  window.addEventListener("resize", repositionGradeGuide);
+  window.addEventListener("scroll", repositionGradeGuide, { capture: true, passive: true });
+
   if (elements.categoryNav) {
     elements.categoryNav.addEventListener("click", async (event) => {
       const button = event.target.closest(".category-item");
@@ -2931,10 +2960,26 @@ function updateMeta(dataset = null) {
       ? t("meta.records.withTotal", { count: filtered, total })
       : t("meta.records.single", { count: filtered });
 
+  const guideTriggerMarkup = `
+    <button
+      type="button"
+      class="meta-guide-trigger"
+      aria-haspopup="dialog"
+      aria-controls="gradeGuideCard"
+      aria-expanded="false"
+    >
+      <svg class="meta-guide-trigger__icon" viewBox="0 0 16 16" aria-hidden="true">
+        <circle cx="8" cy="8" r="6.5" />
+        <path d="M6.2 6.1a1.9 1.9 0 1 1 2.7 1.7c-.7.4-1 .8-1 1.5" />
+        <circle class="meta-guide-dot" cx="8" cy="11.6" r=".75" />
+      </svg>
+      <span>${t("meta.gradeGuideTrigger")}</span>
+      <svg class="meta-guide-trigger__chevron" viewBox="0 0 12 12" aria-hidden="true">
+        <path d="M2.5 4.5 6 8l3.5-3.5" />
+      </svg>
+    </button>`;
   const codev3FormatNote =
-    dataset.category === "code_v3"
-      ? `<span class="meta-note">${t("meta.codev3CellFormat")}</span>`
-      : "";
+    dataset.category === "code_v3" ? `<span class="meta-note">${guideTriggerMarkup}</span>` : "";
 
   meta.innerHTML = `
     <span>${t("meta.category", { label: categoryLabel })}</span>
@@ -2944,6 +2989,286 @@ function updateMeta(dataset = null) {
     ${codev3FormatNote}
   `;
   meta.classList.add("active");
+  // 信息条每次都会重建按钮；若浮层正开着，把锚点与文案同步到新按钮。
+  syncGradeGuideAfterMetaRender();
+}
+
+/* ---------------- 「如何解读？」档位图解浮层 ----------------
+ * 把原来平铺在信息条里的「1/A 代表扣分数/档位」改成可点击入口，
+ * 展开一张 4 栏浮层卡片：每栏用「4 个功能点 + 反馈轮次」的小示意图
+ * 解释 A/B/C/D 档，语义与表格下方「档位说明」保持一致。
+ * --------------------------------------------------------- */
+
+const GRADE_GUIDE_MARKS = {
+  ok: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.2 8.4 6.3 11.5 12.8 4.6" /></svg>',
+  fail: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4 12 12M12 4 4 12" /></svg>',
+  question:
+    '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.4 5.9a2.7 2.7 0 1 1 4 2.4c-.9.6-1.4 1.1-1.4 2" /><circle class="gg-dot" cx="8" cy="12.6" r=".85" /></svg>',
+};
+
+// 四档按「未通过的功能点数」和「所需人工介入」逐级递进：0/1/2/3 个叉。
+const GRADE_GUIDE_PANELS = [
+  {
+    tier: "a",
+    points: ["ok", "ok", "ok", "question"],
+    noteKey: "gradeGuide.minorIssue",
+    titleKey: "gradeGuide.a.title",
+    tagKey: "gradeGuide.a.tag",
+    altKey: "gradeGuide.a.alt",
+    descKey: "codev3Note.gradeA",
+    rounds: [],
+  },
+  {
+    tier: "b",
+    points: ["ok", "ok", "ok", "fail"],
+    titleKey: "gradeGuide.b.title",
+    tagKey: "gradeGuide.b.tag",
+    altKey: "gradeGuide.b.alt",
+    descKey: "codev3Note.gradeB",
+    rounds: [{ labelKey: "gradeGuide.round1", marks: ["ok", "ok", "ok", "ok"] }],
+  },
+  {
+    tier: "c",
+    points: ["ok", "ok", "fail", "fail"],
+    titleKey: "gradeGuide.c.title",
+    tagKey: "gradeGuide.c.tag",
+    altKey: "gradeGuide.c.alt",
+    descKey: "codev3Note.gradeC",
+    rounds: [
+      { labelKey: "gradeGuide.round1", marks: ["ok", "ok", "ok", "fail"] },
+      { labelKey: "gradeGuide.autonomous", marks: ["ok", "ok", "ok", "ok"] },
+    ],
+  },
+  {
+    tier: "d",
+    points: ["ok", "fail", "fail", "fail"],
+    titleKey: "gradeGuide.d.title",
+    tagKey: "gradeGuide.d.tag",
+    altKey: "gradeGuide.d.alt",
+    descKey: "codev3Note.gradeD",
+    rounds: [
+      { labelKey: "gradeGuide.humanLogs", marks: ["ok", "ok", "fail", "fail"] },
+      // 末排留 1 个叉：即便全程人工介入，仍有改不完的 bug。
+      { labelKey: "gradeGuide.roundStuck", marks: ["ok", "ok", "ok", "fail"] },
+    ],
+  },
+];
+
+let gradeGuideRoot = null;
+let gradeGuideCard = null;
+let gradeGuideArrow = null;
+let gradeGuideTrigger = null;
+
+const GRADE_GUIDE_SHEET_QUERY = window.matchMedia("(max-width: 900px)");
+
+function escapeGradeGuideText(value) {
+  const entities = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+  return String(value).replace(/[&<>"']/g, (char) => entities[char]);
+}
+
+function buildGradeGuidePoint(mark, index, mini = false) {
+  const stateKey =
+    mark === "ok"
+      ? "gradeGuide.point.ok"
+      : mark === "fail"
+        ? "gradeGuide.point.fail"
+        : "gradeGuide.point.question";
+  const label = mini
+    ? t(stateKey)
+    : t("gradeGuide.featurePointLabel", { n: index + 1, state: t(stateKey) });
+  const number = mini ? "" : `<span class="gg-point__no">${index + 1}</span>`;
+  return (
+    `<li class="gg-point gg-point--${mark}" aria-label="${escapeGradeGuideText(label)}">` +
+    `${GRADE_GUIDE_MARKS[mark]}${number}</li>`
+  );
+}
+
+function buildGradeGuideFigure(panel) {
+  const points = panel.points.map((mark, index) => buildGradeGuidePoint(mark, index)).join("");
+  const note = panel.noteKey ? `<p class="gg-figure__note">${t(panel.noteKey)}</p>` : "";
+  const rounds = panel.rounds.length
+    ? `<ol class="gg-rounds">${panel.rounds
+        .map(
+          (round) =>
+            `<li class="gg-round"><span class="gg-round__label">${t(round.labelKey)}</span>` +
+            `<ul class="gg-mini">${round.marks
+              .map((mark, index) => buildGradeGuidePoint(mark, index, true))
+              .join("")}</ul></li>`
+        )
+        .join("")}</ol>`
+    : `<p class="gg-rounds-empty">${t("gradeGuide.noRounds")}</p>`;
+  return [
+    `<div class="gg-figure" role="img" aria-label="${escapeGradeGuideText(t(panel.altKey))}">`,
+    `<p class="gg-figure__label">${t("gradeGuide.featurePoints")}</p>`,
+    `<ul class="gg-points">${points}</ul>`,
+    note,
+    rounds,
+    `</div>`,
+  ].join("");
+}
+
+function buildGradeGuideCardContent() {
+  const panels = GRADE_GUIDE_PANELS.map(
+    (panel) => `
+      <article class="gg-card gg-card--${panel.tier}">
+        <header class="gg-card__head">
+          <span class="gg-chip">${panel.tier.toUpperCase()}</span>
+          <div class="gg-card__heading">
+            <h3>${t(panel.titleKey)}</h3>
+            <span class="gg-card__tag">${t(panel.tagKey)}</span>
+          </div>
+        </header>
+        ${buildGradeGuideFigure(panel)}
+        <p class="gg-card__desc">${t(panel.descKey)}</p>
+      </article>`
+  ).join("");
+
+  return [
+    `<header class="grade-guide__header">`,
+    `<div class="grade-guide__intro">`,
+    `<p class="grade-guide__kicker">${t("gradeGuide.kicker")}</p>`,
+    `<h2 id="gradeGuideTitle">${t("gradeGuide.title")}</h2>`,
+    `<p class="grade-guide__lede">${t("gradeGuide.lede")}</p>`,
+    `</div>`,
+    `<button type="button" class="grade-guide__close" aria-label="${escapeGradeGuideText(
+      t("gradeGuide.close")
+    )}">×</button>`,
+    `</header>`,
+    `<div class="grade-guide__grid">${panels}</div>`,
+    `<footer class="grade-guide__footer">`,
+    `<p class="grade-guide__footnote"><span class="note-footnote-tag">${t(
+      "codev3Note.footnoteTag"
+    )}</span>${t("codev3Note.halfGrade")}</p>`,
+    `<p class="grade-guide__hint">${t("gradeGuide.footnoteHint")}</p>`,
+    `</footer>`,
+  ].join("");
+}
+
+function ensureGradeGuide() {
+  if (gradeGuideRoot) return gradeGuideRoot;
+
+  const root = document.createElement("div");
+  root.className = "grade-guide";
+  root.id = "gradeGuide";
+  root.setAttribute("aria-hidden", "true");
+
+  const scrim = document.createElement("div");
+  scrim.className = "grade-guide__scrim";
+  scrim.addEventListener("click", () => hideGradeGuide({ restoreFocus: true }));
+  root.appendChild(scrim);
+
+  const card = document.createElement("section");
+  card.className = "grade-guide__card";
+  card.id = "gradeGuideCard";
+  card.setAttribute("role", "dialog");
+  card.setAttribute("aria-labelledby", "gradeGuideTitle");
+  card.tabIndex = -1;
+  card.addEventListener("click", (event) => {
+    if (event.target.closest(".grade-guide__close")) hideGradeGuide({ restoreFocus: true });
+  });
+  root.appendChild(card);
+
+  const arrow = document.createElement("span");
+  arrow.className = "grade-guide__arrow";
+  arrow.setAttribute("aria-hidden", "true");
+  root.appendChild(arrow);
+
+  document.body.appendChild(root);
+  gradeGuideRoot = root;
+  gradeGuideCard = card;
+  gradeGuideArrow = arrow;
+  return root;
+}
+
+function positionGradeGuide(trigger) {
+  if (!trigger || !gradeGuideCard || !gradeGuideRoot) return;
+  if (GRADE_GUIDE_SHEET_QUERY.matches) {
+    gradeGuideRoot.dataset.placement = "sheet";
+    gradeGuideCard.style.removeProperty("left");
+    gradeGuideCard.style.removeProperty("top");
+    return;
+  }
+
+  const rect = trigger.getBoundingClientRect();
+  const width = gradeGuideCard.offsetWidth;
+  const height = gradeGuideCard.offsetHeight;
+  const padding = 16;
+  const gap = 10;
+  const left = Math.min(
+    window.innerWidth - width - padding,
+    Math.max(padding, rect.right - width)
+  );
+  const fitsBelow = rect.bottom + gap + height <= window.innerHeight - padding;
+  const placement = fitsBelow ? "bottom" : "top";
+  const top = fitsBelow
+    ? rect.bottom + gap
+    : Math.max(padding, rect.top - height - gap);
+  const anchorX = Math.min(
+    width - 24,
+    Math.max(24, rect.left + rect.width / 2 - left)
+  );
+
+  gradeGuideRoot.dataset.placement = placement;
+  gradeGuideCard.style.left = `${Math.round(left)}px`;
+  gradeGuideCard.style.top = `${Math.round(top)}px`;
+  gradeGuideCard.style.setProperty("--guide-anchor-x", `${Math.round(anchorX)}px`);
+  gradeGuideArrow.style.left = `${Math.round(left + anchorX - 6)}px`;
+  gradeGuideArrow.style.top = `${Math.round(
+    placement === "bottom" ? top - 6 : top + height - 6
+  )}px`;
+}
+
+function showGradeGuide(trigger) {
+  const root = ensureGradeGuide();
+  gradeGuideTrigger = trigger;
+  gradeGuideCard.innerHTML = buildGradeGuideCardContent();
+  gradeGuideCard.setAttribute("aria-modal", String(GRADE_GUIDE_SHEET_QUERY.matches));
+  // 元素常驻 DOM 且仅 visibility:hidden，布局已可测量，先定位再显示，避免闪跳。
+  positionGradeGuide(trigger);
+  root.setAttribute("aria-hidden", "false");
+  root.classList.add("is-visible");
+  trigger.setAttribute("aria-expanded", "true");
+  gradeGuideCard.focus({ preventScroll: true });
+}
+
+function hideGradeGuide({ restoreFocus = false } = {}) {
+  if (!gradeGuideRoot) return;
+  const trigger = gradeGuideTrigger;
+  const focusWasInsideCard = gradeGuideCard?.contains(document.activeElement);
+  gradeGuideRoot.classList.remove("is-visible");
+  gradeGuideRoot.setAttribute("aria-hidden", "true");
+  if (trigger?.isConnected) {
+    trigger.setAttribute("aria-expanded", "false");
+    if (restoreFocus || focusWasInsideCard) trigger.focus({ preventScroll: true });
+  }
+  gradeGuideTrigger = null;
+}
+
+function toggleGradeGuide(trigger) {
+  const root = ensureGradeGuide();
+  if (root.classList.contains("is-visible") && gradeGuideTrigger === trigger) {
+    hideGradeGuide({ restoreFocus: true });
+  } else {
+    showGradeGuide(trigger);
+  }
+}
+
+function isGradeGuideOpen() {
+  return Boolean(gradeGuideRoot?.classList.contains("is-visible"));
+}
+
+function syncGradeGuideAfterMetaRender() {
+  if (!isGradeGuideOpen()) return;
+  const nextTrigger = elements.datasetMeta.querySelector(".meta-guide-trigger");
+  if (!nextTrigger) {
+    hideGradeGuide();
+    return;
+  }
+  gradeGuideTrigger = nextTrigger;
+  nextTrigger.setAttribute("aria-expanded", "true");
+  gradeGuideCard.innerHTML = buildGradeGuideCardContent(); // 语言切换后刷新文案
+  gradeGuideCard.setAttribute("aria-modal", String(GRADE_GUIDE_SHEET_QUERY.matches));
+  positionGradeGuide(nextTrigger);
 }
 
 function showPlaceholder(message) {
@@ -2960,6 +3285,7 @@ function showPlaceholder(message) {
 function setView(view, { sync = true } = {}) {
   const nextView = VALID_VIEWS.has(view) ? view : "board";
   state.view = nextView;
+  if (nextView !== "board") hideGradeGuide(); // 触发按钮随榜单视图一起隐藏
 
   // 榜单作为容器视图不显示选中态（选中体现在类别标签上）
   if (elements.viewTabTrends) {

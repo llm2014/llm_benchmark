@@ -603,6 +603,11 @@ main {
     box-shadow 0.15s ease;
 }
 
+/* hidden 由脚本按 ?simple 模式控制；需显式声明，避免被上面的 inline-flex 覆盖 */
+.export-image-button[hidden] {
+  display: none;
+}
+
 .export-image-button:hover:not(:disabled) {
   border-color: var(--color-accent);
   background-color: var(--color-accent-soft);
@@ -847,6 +852,571 @@ main {
   margin-right: 0;
   margin-left: auto;
   color: var(--color-muted);
+}
+
+/* ---------------- 「如何解读？」入口与档位图解浮层 ---------------- */
+
+.dataset-meta .meta-guide-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: -3px 0;
+  padding: 4px 10px;
+  border: 1px solid var(--color-accent);
+  border-radius: 999px;
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+  font-family: var(--font-family-base);
+  font-size: 12.5px;
+  font-weight: 650;
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+/* 抵消 .dataset-meta span 的通用 margin/color，按钮内文字自行继承强调色 */
+.dataset-meta .meta-guide-trigger span {
+  margin-right: 0;
+  color: inherit;
+}
+
+.dataset-meta .meta-guide-trigger:hover,
+.dataset-meta .meta-guide-trigger[aria-expanded="true"] {
+  background: var(--color-accent);
+  color: var(--color-panel);
+  box-shadow: 0 2px 8px var(--color-accent-soft);
+}
+
+.dataset-meta .meta-guide-trigger:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.meta-guide-trigger__icon,
+.meta-guide-trigger__chevron {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.meta-guide-trigger__icon {
+  width: 14px;
+  height: 14px;
+}
+
+.meta-guide-trigger__chevron {
+  width: 10px;
+  height: 10px;
+  transition: transform 180ms ease;
+}
+
+.meta-guide-trigger .meta-guide-dot {
+  fill: currentColor;
+  stroke: none;
+}
+
+.meta-guide-trigger[aria-expanded="true"] .meta-guide-trigger__chevron {
+  transform: rotate(180deg);
+}
+
+.grade-guide {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.grade-guide.is-visible {
+  visibility: visible;
+}
+
+.grade-guide__scrim {
+  position: absolute;
+  inset: 0;
+  background: transparent;
+  opacity: 0;
+  transition: opacity 170ms ease;
+}
+
+.grade-guide.is-visible .grade-guide__scrim {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.grade-guide__card {
+  position: absolute;
+  z-index: 1;
+  left: 16px;
+  top: 16px;
+  width: min(1040px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  padding: 20px 22px 16px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--color-insight-border);
+  border-radius: 12px;
+  background: var(--color-insight-panel);
+  color: var(--color-text);
+  box-shadow:
+    0 18px 44px var(--color-insight-shadow),
+    0 3px 10px var(--color-insight-shadow);
+  backdrop-filter: blur(14px) saturate(1.08);
+  -webkit-backdrop-filter: blur(14px) saturate(1.08);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-6px) scale(0.985);
+  transform-origin: var(--guide-anchor-x, 50%) top;
+  transition:
+    opacity 150ms ease,
+    transform 200ms cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+
+.grade-guide.is-visible .grade-guide__card {
+  opacity: 1;
+  pointer-events: auto;
+  transform: none;
+}
+
+.grade-guide__card:focus {
+  outline: none;
+}
+
+.grade-guide[data-placement="top"] .grade-guide__card {
+  transform-origin: var(--guide-anchor-x, 50%) bottom;
+}
+
+/* 箭头独立于可滚动卡片之外，避免被 overflow-y 裁掉 */
+.grade-guide__arrow {
+  position: absolute;
+  z-index: 2;
+  display: none;
+  width: 11px;
+  height: 11px;
+  border-top: 1px solid var(--color-insight-border);
+  border-left: 1px solid var(--color-insight-border);
+  background: var(--color-insight-panel);
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+
+.grade-guide[data-placement="bottom"] .grade-guide__arrow,
+.grade-guide[data-placement="top"] .grade-guide__arrow {
+  display: block;
+}
+
+.grade-guide[data-placement="top"] .grade-guide__arrow {
+  transform: rotate(225deg);
+}
+
+.grade-guide__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.grade-guide__kicker {
+  margin: 0 0 4px;
+  color: var(--color-muted);
+  font-family: var(--font-family-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.grade-guide__header h2 {
+  margin: 0 0 6px;
+  color: var(--color-text);
+  font-family: var(--font-family-serif);
+  font-size: 19px;
+  font-weight: 650;
+  letter-spacing: 0.03em;
+}
+
+.grade-guide__lede {
+  max-width: 76ch;
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 12.5px;
+  line-height: 1.7;
+}
+
+.grade-guide__close {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-muted);
+  font-family: var(--font-family-base);
+  font-size: 19px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.grade-guide__close:hover {
+  border-color: var(--color-accent);
+  color: var(--color-text);
+}
+
+.grade-guide__close:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.grade-guide__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.gg-card {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 13px 13px 14px;
+  border: 1px solid var(--gg-accent);
+  border-radius: 8px;
+  /* 浅色打底直接由边框色派生，明暗主题自动跟随；不支持 color-mix 时退回纯面板色 */
+  background: var(--color-panel);
+  background: color-mix(in srgb, var(--gg-accent) 6%, var(--color-panel));
+}
+
+.gg-card--a {
+  --gg-accent: var(--color-insight-positive);
+  --gg-chip-color: var(--color-insight-positive);
+  --gg-chip-bg: var(--color-insight-positive-bg);
+}
+
+.gg-card--b {
+  --gg-accent: var(--color-grade-b);
+  --gg-chip-color: var(--color-grade-b);
+  --gg-chip-bg: var(--color-grade-bg-b);
+}
+
+.gg-card--c {
+  --gg-accent: var(--color-grade-c);
+  --gg-chip-color: var(--color-grade-c);
+  --gg-chip-bg: var(--color-grade-bg-c);
+}
+
+.gg-card--d {
+  --gg-accent: var(--color-insight-negative);
+  --gg-chip-color: var(--color-insight-negative);
+  --gg-chip-bg: var(--color-insight-negative-bg);
+}
+
+.gg-card__head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 12px;
+}
+
+.gg-chip {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 7px;
+  background: var(--gg-chip-bg);
+  color: var(--gg-chip-color);
+  font-family: var(--font-family-mono);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.gg-card__heading {
+  min-width: 0;
+}
+
+.gg-card__heading h3 {
+  margin: 0;
+  color: var(--color-text);
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.35;
+}
+
+.gg-card__tag {
+  display: inline-block;
+  margin-top: 3px;
+  color: var(--color-muted);
+  font-family: var(--font-family-mono);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+}
+
+/* 插图区不加任何框线，只靠留白分组，与卡片文字左对齐 */
+.gg-figure {
+  padding: 6px 0 8px;
+  background: transparent;
+}
+
+.gg-figure__label {
+  margin: 0 0 8px;
+  color: var(--color-muted);
+  font-family: var(--font-family-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+}
+
+.gg-points {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gg-point {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 34px;
+  border: 1px solid var(--gg-point-color);
+  border-radius: 6px;
+  background: var(--gg-point-bg);
+}
+
+.gg-point svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: var(--gg-point-color);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.gg-point svg .gg-dot {
+  fill: var(--gg-point-color);
+  stroke: none;
+}
+
+.gg-point--ok {
+  --gg-point-color: var(--color-insight-positive);
+  --gg-point-bg: var(--color-insight-positive-bg);
+}
+
+.gg-point--fail {
+  --gg-point-color: var(--color-insight-negative);
+  --gg-point-bg: var(--color-insight-negative-bg);
+}
+
+.gg-point--question {
+  --gg-point-color: var(--color-insight-finding);
+  --gg-point-bg: var(--color-insight-finding-bg);
+}
+
+.gg-point__no {
+  position: absolute;
+  top: 1px;
+  left: 3px;
+  color: var(--color-muted);
+  font-family: var(--font-family-mono);
+  font-size: 8px;
+  line-height: 1;
+  opacity: 0.8;
+}
+
+.gg-figure__note {
+  margin: 10px 0 0;
+  color: var(--color-insight-finding);
+  font-size: 10.5px;
+  font-weight: 650;
+  text-align: right;
+}
+
+.gg-rounds {
+  display: grid;
+  gap: 7px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gg-round {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.gg-round__label {
+  min-width: 0;
+  color: var(--color-text);
+  font-size: 10.5px;
+  line-height: 1.4;
+}
+
+.gg-mini {
+  flex: none;
+  display: flex;
+  gap: 3px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gg-mini .gg-point {
+  width: 15px;
+  height: 15px;
+  border-radius: 3px;
+}
+
+.gg-mini .gg-point svg {
+  width: 10px;
+  height: 10px;
+  stroke-width: 2.2;
+}
+
+.gg-rounds-empty {
+  margin: 12px 0 0;
+  color: var(--color-insight-positive);
+  font-size: 10.5px;
+}
+
+.gg-card__desc {
+  margin: 11px 0 0;
+  color: var(--color-muted);
+  font-size: 11.5px;
+  line-height: 1.65;
+}
+
+.grade-guide__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 18px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-border);
+}
+
+.grade-guide__footnote {
+  flex: 1 1 400px;
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 11.5px;
+  line-height: 1.7;
+}
+
+.grade-guide__hint {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 11.5px;
+  line-height: 1.7;
+}
+
+/* 窄屏：卡片居中，四档改为竖排 4 个（图左文右，进一步压低高度） */
+@media (max-width: 900px) {
+  .grade-guide {
+    display: grid;
+    place-items: center;
+    padding: 16px;
+  }
+
+  .grade-guide__scrim {
+    background: rgba(20, 24, 30, 0.42);
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+  }
+
+  .grade-guide__arrow {
+    display: none;
+  }
+
+  .grade-guide__card {
+    position: relative;
+    left: auto;
+    top: auto;
+    width: min(620px, 100%);
+    max-height: calc(100dvh - 32px);
+    padding: 16px 14px 14px;
+    border-radius: 14px;
+    transform: translateY(12px) scale(0.985);
+    transform-origin: center center;
+  }
+
+  .grade-guide__grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .gg-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 220px);
+    grid-template-areas:
+      "head figure"
+      "desc figure";
+    align-items: start;
+    column-gap: 14px;
+    padding: 11px 12px 12px;
+  }
+
+  .gg-card__head {
+    grid-area: head;
+  }
+
+  .gg-figure {
+    grid-area: figure;
+  }
+
+  .gg-card__desc {
+    grid-area: desc;
+    margin-top: 9px;
+  }
+
+  .grade-guide__header h2 {
+    font-size: 17px;
+  }
+}
+
+/* 手机：栏内图与文再回到上下排布，避免挤压 */
+@media (max-width: 560px) {
+  .gg-card {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch; /* 覆盖上一段的 align-items:start，让插图框铺满整栏 */
+  }
+
+  .gg-figure {
+    width: 100%;
+  }
+
+  .gg-points {
+    max-width: 240px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dataset-meta .meta-guide-trigger,
+  .meta-guide-trigger__chevron,
+  .grade-guide__scrim,
+  .grade-guide__card {
+    transition: none;
+  }
 }
 
 /* ---------------- 表格（booktabs 风格） ---------------- */
