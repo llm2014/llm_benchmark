@@ -6,7 +6,7 @@ import {
   onLocaleChange,
   setLocale,
   t,
-} from "./i18n.js?v=20261203-cover-final-2";
+} from "./i18n.js?v=20261205-share-board";
 import {
   CATEGORY_CHART_CONFIG,
   CATEGORY_ORDER,
@@ -35,10 +35,11 @@ import {
   parseSortableNumber,
   resolveCodeV3Insight,
   sortRows as sortBenchmarkRows,
-} from "./benchmark-domain.js?v=20261203-cover-final-2";
-import { createCharts } from "./charts.js?v=20261203-cover-final-2";
-import { exportTableImage } from "./table-export.js?v=20261203-cover-final-2";
-import { exportCoverImage } from "./cover-export.js?v=20261203-cover-final-2";
+} from "./benchmark-domain.js?v=20261205-share-board";
+import { createCharts } from "./charts.js?v=20261205-share-board";
+import { exportTableImage } from "./table-export.js?v=20261205-share-board";
+import { exportCoverImage } from "./cover-export.js?v=20261205-share-board";
+import { createShareBoardCard } from "./share-board-card.js?v=20261205-share-board";
 
 const DATASET_TITLE_KEYS = {
   月榜: "dataset.title.monthly",
@@ -249,6 +250,8 @@ const elements = {
   coverDialogList: document.getElementById("coverDialogList"),
   coverDialogCancel: document.getElementById("coverDialogCancel"),
   coverDialogConfirm: document.getElementById("coverDialogConfirm"),
+  exportShareCardButton: document.getElementById("exportShareCardButton"),
+  exportShareCardLabel: document.getElementById("exportShareCardLabel"),
   footerNote: document.getElementById("footerNote"),
   chartSection: document.getElementById("chartSection"),
   chartSectionHeading: document.getElementById("chartSectionHeading"),
@@ -285,6 +288,17 @@ let isApplyingHashState = false;
 let insightPopover = null;
 let insightBackdrop = null;
 let activeInsightCell = null;
+
+// 榜单分享卡：读当前（已筛选、已排序）的表格行，纯 Canvas 出图
+const shareBoardCard = createShareBoardCard({
+  t,
+  state,
+  buildDatasetKey,
+  getHeaderLabel,
+  formatCellForDisplay,
+  getModelLogoImage,
+  translateDatasetTitle,
+});
 
 initializeLocaleUi();
 initializeThemeUi();
@@ -460,6 +474,14 @@ function updateStaticCopy() {
   }
   if (elements.coverDialogList) {
     elements.coverDialogList.setAttribute("aria-label", t("cover.dialog.title"));
+  }
+  if (elements.exportShareCardLabel) {
+    elements.exportShareCardLabel.textContent = t("table.share.button");
+  }
+  if (elements.exportShareCardButton) {
+    const shareCardLabel = t("table.share.aria");
+    elements.exportShareCardButton.setAttribute("aria-label", shareCardLabel);
+    elements.exportShareCardButton.title = shareCardLabel;
   }
   if (elements.footerNote) {
     elements.footerNote.textContent = t("footer.note");
@@ -1024,6 +1046,20 @@ function bindEventHandlers() {
   }
   if (elements.exportCoverButton) {
     elements.exportCoverButton.addEventListener("click", handleExportCoverClick);
+  }
+  if (elements.exportShareCardButton) {
+    elements.exportShareCardButton.addEventListener("click", () => {
+      if (shareBoardCard.canShare()) {
+        shareBoardCard.open();
+        return;
+      }
+      const label = elements.exportShareCardLabel;
+      if (!label) return;
+      label.textContent = t("table.share.empty");
+      window.setTimeout(() => {
+        label.textContent = t("table.share.button");
+      }, 1800);
+    });
   }
   if (elements.coverDialogCancel) {
     elements.coverDialogCancel.addEventListener("click", closeCoverDialog);

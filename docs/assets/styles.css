@@ -733,6 +733,24 @@ main {
   color: var(--color-muted);
 }
 
+/* ---------------- 榜单分享卡预览 ---------------- */
+
+.share-card-dialog-panel {
+  width: min(820px, calc(100vw - 32px));
+}
+
+.share-card-preview {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: calc(100vh - 220px);
+  object-fit: contain;
+  margin: 14px 0 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  background: var(--color-panel);
+}
+
 .cover-dialog-actions {
   display: flex;
   justify-content: flex-end;
