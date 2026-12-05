@@ -1,4 +1,4 @@
-import { t } from "./i18n.js?v=20261203-cover-final-2";
+import { t } from "./i18n.js?v=20261205-share-board";
 import {
   CATEGORY_CHART_CONFIG,
   TRENDS_SUPPORTED,
@@ -9,7 +9,7 @@ import {
   median,
   parseCurrencyNumber,
   parseSortableNumber,
-} from "./benchmark-domain.js?v=20261203-cover-final-2";
+} from "./benchmark-domain.js?v=20261205-share-board";
 
 const MODEL_LOGO_POINT_SIZE = 17;
 // Each metric owns its own canvas/figure; renderChart walks them in this order.

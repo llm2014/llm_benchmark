@@ -301,6 +301,90 @@ const TRANSLATIONS = {
     "zh-CN": "导出",
     "en-US": "Export",
   },
+  "table.share.button": {
+    "zh-CN": "分享卡",
+    "en-US": "Share card",
+  },
+  "table.share.aria": {
+    "zh-CN": "把当前榜单导出为分享卡",
+    "en-US": "Export the current ranking as a share card",
+  },
+  "table.share.empty": {
+    "zh-CN": "当前榜单暂不支持分享卡",
+    "en-US": "This ranking has no shareable card",
+  },
+  "table.share.title": {
+    "zh-CN": "榜单分享卡",
+    "en-US": "Ranking share card",
+  },
+  "table.share.hint": {
+    "zh-CN": "1200×675 PNG（2× 导出）；当前筛选、排序与前 10 名会一并反映在卡片里。",
+    "en-US": "1200×675 PNG (2×); current filters, sorting and the top 10 rows are reflected.",
+  },
+  "table.share.download": {
+    "zh-CN": "下载 PNG",
+    "en-US": "Download PNG",
+  },
+  "table.share.copyImage": {
+    "zh-CN": "复制图片",
+    "en-US": "Copy image",
+  },
+  "table.share.copyLink": {
+    "zh-CN": "复制链接",
+    "en-US": "Copy link",
+  },
+  "table.share.close": {
+    "zh-CN": "关闭",
+    "en-US": "Close",
+  },
+  "table.share.copiedImage": {
+    "zh-CN": "图片已复制到剪贴板",
+    "en-US": "Image copied to clipboard",
+  },
+  "table.share.copiedLink": {
+    "zh-CN": "链接已复制",
+    "en-US": "Link copied",
+  },
+  "table.share.copyUnsupported": {
+    "zh-CN": "当前环境不支持复制图片，请改用下载",
+    "en-US": "Copying images is not supported here; use download instead",
+  },
+  "table.share.linkUnsupported": {
+    "zh-CN": "当前环境不支持复制链接",
+    "en-US": "Copying links is not supported here",
+  },
+  "share.card.brand": {
+    "zh-CN": "致知",
+    "en-US": "LLM Benchmark",
+  },
+  "share.card.defaultTitle": {
+    "zh-CN": "当前榜单",
+    "en-US": "Current ranking",
+  },
+  "share.card.total": {
+    "zh-CN": "共 {{count}} 个模型",
+    "en-US": "{{count}} models",
+  },
+  "share.card.ranked": {
+    "zh-CN": "展示前 {{count}} 名",
+    "en-US": "top {{count}} shown",
+  },
+  "share.card.rank": {
+    "zh-CN": "名次",
+    "en-US": "Rank",
+  },
+  "share.card.model": {
+    "zh-CN": "模型",
+    "en-US": "Model",
+  },
+  "share.card.footer": {
+    "zh-CN": "数据来源：{{brand}} · llm2014.github.io/llm_benchmark",
+    "en-US": "Source: {{brand}} · llm2014.github.io/llm_benchmark",
+  },
+  "share.card.generated": {
+    "zh-CN": "生成于 {{date}}",
+    "en-US": "Generated {{date}}",
+  },
   "cover.metric.mainLabel": {
     "zh-CN": "中位分 / MEDIAN SCORE",
     "en-US": "MEDIAN SCORE",
