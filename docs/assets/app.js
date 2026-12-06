@@ -3085,7 +3085,10 @@ function buildGradeGuidePoint(mark, index, mini = false) {
 
 function buildGradeGuideFigure(panel) {
   const points = panel.points.map((mark, index) => buildGradeGuidePoint(mark, index)).join("");
-  const note = panel.noteKey ? `<p class="gg-figure__note">${t(panel.noteKey)}</p>` : "";
+  // 标注用 4 列网格对齐到第 4 个功能点正下方，避免文字长度（中/英）影响指向。
+  const note = panel.noteKey
+    ? `<p class="gg-figure__note"><span>${t(panel.noteKey)}</span></p>`
+    : "";
   const rounds = panel.rounds.length
     ? `<ol class="gg-rounds">${panel.rounds
         .map(

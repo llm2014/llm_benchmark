@@ -780,8 +780,8 @@ const TRANSLATIONS = {
     "en-US": "Questionable",
   },
   "gradeGuide.minorIssue": {
-    "zh-CN": "↖ 小问题",
-    "en-US": "↖ Minor issue",
+    "zh-CN": "小问题",
+    "en-US": "Minor issue",
   },
   "gradeGuide.noRounds": {
     "zh-CN": "无需人工反馈",
