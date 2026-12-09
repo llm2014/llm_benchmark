@@ -21,53 +21,21 @@
         "GPT-6.1 Sol (xhigh)",
         "GPT-6 Astra (xhigh)"
       ],
-      "GPT Mini": [
-        "O1 mini preview",
-        "o3 mini medium",
-        "o4 mini (high)",
-        "GPT-5 Mini (high)",
-        "GPT-5.4 Mini (high)"
-      ],
-      "GPT Luna": [
-        "GPT-5.6 Luna (xhigh)",
-        "GPT-6 Luna (xhigh)"
-      ],
-      "Gemini Pro": [
+      "Gemini": [
         "Gemini 2.5 Pro 0325",
         "Gemini 2.5 Pro 0506",
         "Gemini 3 Pro",
         "Gemini 3.1 Pro (high)",
-        "Gemini 4 Argon (high)"
+        "Gemini 4 Argon (high)",
+        "Gemini 4 Carbon (high)"
       ],
-      "Gemini Flash": [
-        "gemini-2.0-flash-thinking-exp-1219",
-        "gemini-2.0-flash-thinking-exp-0121",
-        "Gemini 2.5 Flash (Think)",
-        "Gemini 2.5 Flash 0520 (Think)",
-        "Gemini 2.5 Flash 0925 (Think)",
-        "Gemini 3 Flash (high)",
-        "Gemini 3.5 Flash (high)",
-        "Gemini 3.6 Flash (high)",
-        "Gemini 3.7 Flash (high)",
-        "Gemini 3.8 Flash (high)"
-      ],
-      "Gemini Flash Lite": [
-        "Gemini 2.5 Lite 0617 (Think)",
-        "Gemini 3.1 Flash Lite (high)",
-        "Gemini 3.5 Flash Lite (high)"
-      ],
-      "Claude Opus": [
+      "Claude": [
         "Opus 4.6 (Think)",
         "Opus 4.6 (high)",
         "Opus 4.8 (xhigh)",
         "Opus 5 (xhigh)",
+        "Fable 5.1 (xhigh ~Estimated)",
         "Opus 5.5 (xhigh ~Estimated)"
-      ],
-      "Claude Sonnet": [
-        "Sonnet 4 (Think)",
-        "Sonnet 4.5 (Think)",
-        "Sonnet 5 (xhigh)",
-        "Sonnet 5.5 (xhigh)"
       ],
       "Mistral": [
         "Magistral Medium 2506 (Think)",
@@ -83,13 +51,7 @@
         "DeepSeek R1 0528",
         "DeepSeek V4 Pro (max)",
         "DeepSeek V4 Pro preview (max)",
-        "DeepSeek V4 Pro 0813 (max)"
-      ],
-      "DeepSeek Flash": [
-        "DeepSeek V4 Flash preview (max)",
-        "DeepSeek V4 Flash 0731 (max)",
-        "DeepSeek-V4-Flash-Vision-Exp (max)",
-        "DeepSeek V4.1 Flash (max)",
+        "DeepSeek V4 Pro 0813 (max)",
         "DeepSeek V4.1 Flash 1017 (max)"
       ],
       "GLM": [
@@ -102,7 +64,7 @@
         "GLM-5.3 (max)",
         "GLM-5.4 (max)"
       ],
-      "Qwen Max": [
+      "Qwen": [
         "Qwen3-Max (Think)",
         "Qwen3-Max Preview (Think)",
         "Qwen3-Max 0123 (Think)",
@@ -110,17 +72,6 @@
         "Qwen3.7-Max (xhigh)",
         "Qwen3.8-Max (xhigh)",
         "Qwen4-Max (xhigh)"
-      ],
-      "Qwen Plus": [
-        "Qwen3.5-Plus (Think)",
-        "Qwen3.6-Plus",
-        "Qwen3.6-Plus (Think)",
-        "Qwen3.7-Plus (high)"
-      ],
-      "Qwen 27B": [
-        "Qwen3.5-27B",
-        "Qwen3.5-27B (Think)",
-        "Qwen3.8-27B (xhigh)"
       ],
       "ERNIE": [
         "ERNIE X1",
@@ -194,7 +145,8 @@
       "Muse Spark": [
         "Muse Spark 1.1",
         "Muse Spark 1.2 (xhigh)",
-        "Muse Spark 1.3 (max)"
+        "Muse Spark 1.3 (max)",
+        "Muse Wonder 1.0 (xhigh)"
       ],
       "Step": [
         "Step R1 mini",
