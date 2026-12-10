@@ -327,6 +327,21 @@
               "- Layout capabilities are insufficient; structure is rigid and inflexible"
             ]
           }
+        },
+        {
+          "taskId": "L",
+          "lines":{
+            "zh-CN":[
+              "- 超过 8 小时限制",
+              "- 最终停止时，完成度不足一半，主流程未完工",
+              "- 持续在无价值的细节上打转"
+            ],
+            "en-US":[
+              "- Exceeds the 8-hour limit",
+              "- When finally stopped, completion rate is less than half, the main workflow remains unfinished",
+              "- Keeps spinning its wheels on pointless details"
+            ]
+          }
         }
       ]
     },

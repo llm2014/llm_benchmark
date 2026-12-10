@@ -1926,7 +1926,8 @@ main {
   padding-right: 2px;
 }
 
-/* 纯状态文字（Pass / Failed / Skip / Pending）在单元格内居中显示；
+/* 纯状态文字（Pass / Failed / Timeout / Skip / Pending）在单元格内居中显示；
+   Timeout 复用 .codev3-cell--failed / .codev3-status--failed，视觉与 Failed 一致；
    带「排名·等级 + 价格」的评分格仍走 .codev3-result 的两端排布，不受影响。 */
 .table-container--codev3 tbody td.codev3-cell--pass,
 .table-container--codev3 tbody td.codev3-cell--failed,
@@ -2710,7 +2711,8 @@ main {
   color: var(--color-text);
 }
 
-/* 新格式在等级后附带人民币价格；展示层按当前语言添加币种并换算。 */
+/* 新格式在等级后附带人民币价格；展示层按当前语言添加币种并换算。
+   状态格的括号价格（Timeout(132.23)）复用同一套小字样式。 */
 .codev3-price {
   margin-left: 0;
   justify-self: end;

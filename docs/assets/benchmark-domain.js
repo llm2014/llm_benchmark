@@ -354,6 +354,37 @@ export function parseCodeV3RankGrade(value) {
   };
 }
 
+/**
+ * Agentic 单元格的状态文字可带括号后缀，例如 Failed(5/12)、Timeout(132.23)。
+ * 归一化成「视觉语调」而非原始状态名：Timeout 与 Failed 同属失败态，
+ * 排序档位、文字颜色、单元格底色与导出配色均完全一致，因此统一返回 failed。
+ * pass / skip / pending 保持各自语调；档位格（如 4/A+($53.57)）返回 null。
+ */
+export function getCodeV3StatusTone(value) {
+  const normalized = String(value ?? "").trim().toLowerCase();
+  if (!normalized) return null;
+  if (normalized === "pass") return "pass";
+  if (normalized === "skip") return "skip";
+  if (/^(?:failed|timeout)\b/.test(normalized)) return "failed";
+  if (/^pending\b/.test(normalized)) return "pending";
+  return null;
+}
+
+// 状态文字后可跟一个括号价格（Timeout(132.23)），与档位格的 (k) 同规则。
+// Failed(5/12)、FAILED(7/12) 这类分数后缀不符合价格语法，保持整串状态文字。
+const CODE_V3_STATUS_PRICE_PATTERN = new RegExp(
+  `^([A-Za-z][A-Za-z\\s-]*)\\(\\s*(${CURRENCY_TOKEN})\\s*\\)$`
+);
+
+/** 拆出状态文字与括号价格，供页面与导出图片按档位价格的规格渲染小字。 */
+export function parseCodeV3StatusPrice(value) {
+  const normalized = String(value ?? "").trim();
+  if (!getCodeV3StatusTone(normalized)) return null;
+  const match = CODE_V3_STATUS_PRICE_PATTERN.exec(normalized);
+  if (!match) return null;
+  return { label: match[1].trim(), price: match[2].trim() };
+}
+
 const CODE_V3_INSIGHT_KIND_BY_MARKER = new Map([
   ["+", "positive"],
   ["-", "negative"],
@@ -424,8 +455,10 @@ export function resolveCodeV3Insight(index, rowId, taskId, locale) {
 
 export function parseCodeV3SortKey(value) {
   const normalized = String(value ?? "").trim();
-  if (/^pass$/i.test(normalized)) return { gradeOrder: 9, errorCount: 0 };
-  if (/^failed/i.test(normalized)) return { gradeOrder: 0, errorCount: 0 };
+  const tone = getCodeV3StatusTone(normalized);
+  if (tone === "pass") return { gradeOrder: 9, errorCount: 0 };
+  // Failed 与 Timeout 同为最低档，排在档位格之后。
+  if (tone === "failed") return { gradeOrder: 0, errorCount: 0 };
   const parsed = parseCodeV3RankGrade(normalized);
   if (parsed) {
     const errorCount = parsed.rank === null ? 0 : Number(parsed.rank);

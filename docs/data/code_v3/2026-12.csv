@@ -5,8 +5,8 @@ Gemini 4 Neon (xhigh),4/A($1.96),6/A+($2.81),Pass,Pending,8/B+($4.56),Pending,10
 GPT-6 Astra (max),5/A+($6.02),4/A+($10.99),5/A($8.89),8/B+($16.61),10/A($13.22),Skip,Skip,Skip,Skip,Codex CLI,1
 GPT-6.1 Sol (max),Pass,10/A($2.45),6/A($6.67),Skip,9/A($2.71),16/B($10.25),12/B($2.31),Skip,Skip,Codex CLI,1
 Gemini 4 Hydrogen (high),6/B+($0.89),10/B($1.23),Pass,Skip,10/B($1.23),13/B($2.38),13/B($3.44),36/C($1.13),B($2.09),OpenCode CLI,1
-MiniMax-M4 (max),4/A(16.99),7/A(56.79),6/B+(32.45),Pending,7/A(68.01),Pending,22/C(16.79),24/C+(49.44),C(17.97),Claude Code,1
 Gemini 4 Argon (high),10/B($0.85),11/B($1.23),5/A($3.03),13/C+($4.87),Skip,13/B($3.55),Skip,Skip,Skip,OpenCode CLI,1
+MiniMax-M4 (max),4/A(16.99),7/A(56.79),6/B+(32.45),Timeout(132.23),7/A(68.01),18/B(53.43),22/C(16.79),24/C+(49.44),C(17.97),Claude Code,1
 DeepSeek V4.1 Flash 1017 (max),10/B+(5.88),17/B(10.77),4/A+(21.83),14/C+(12.01),13/B(6.21),12/B(12.32),19/D+(6.07),Skip,C(2.53),DSH,1
 Hy4 (high),10/B(11.21),14/B(21.38),3/A+(41.46),13/C(37.37),18/B(65.68),15/C+(88.78),18/C(31.23),58/D(25.48),C+(25.06),Claude Code,1
 GLM-5.4 (max),6/B+(72.76),14/B(222.77),Failed,Skip,22/B(309.51),Skip,22/D(168.09),30/C+(144.04),C(69.62),Claude Code,1

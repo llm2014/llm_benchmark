@@ -6,7 +6,7 @@ import {
   onLocaleChange,
   setLocale,
   t,
-} from "./i18n.js?v=20261205-grade-guide-2";
+} from "./i18n.js?v=20261210-timeout-price";
 import {
   CATEGORY_CHART_CONFIG,
   CATEGORY_ORDER,
@@ -23,6 +23,7 @@ import {
   classifyModelCountry,
   extractCodeV3TaskId,
   formatPriceForLocale,
+  getCodeV3StatusTone,
   getDatasetDirectoryFromPath,
   getModelFamily,
   isCodeV3AuxiliaryHeader,
@@ -30,15 +31,16 @@ import {
   normalizeCountryFilter,
   normalizeInferenceFilter,
   parseCodeV3RankGrade as parseCodeV3RankGradeValue,
+  parseCodeV3StatusPrice as parseCodeV3StatusPriceValue,
   parseCsv,
   parseCurrencyNumber,
   parseSortableNumber,
   resolveCodeV3Insight,
   sortRows as sortBenchmarkRows,
-} from "./benchmark-domain.js?v=20261205-grade-guide-2";
-import { createCharts } from "./charts.js?v=20261205-grade-guide-2";
-import { exportTableImage } from "./table-export.js?v=20261205-grade-guide-2";
-import { exportCoverImage } from "./cover-export.js?v=20261205-grade-guide-2";
+} from "./benchmark-domain.js?v=20261210-timeout-price";
+import { createCharts } from "./charts.js?v=20261210-timeout-price";
+import { exportTableImage } from "./table-export.js?v=20261210-timeout-price";
+import { exportCoverImage } from "./cover-export.js?v=20261210-timeout-price";
 
 const DATASET_TITLE_KEYS = {
   月榜: "dataset.title.monthly",
@@ -1488,6 +1490,12 @@ function buildExportCell(header, rawValue, columnIndex, modelColumnIndex, isThin
       cell.bold = true;
       return cell;
     }
+    // 状态格的括号价格与档位格共用 sub 小字，导出图片保持同样的两行排布。
+    const statusPrice = parseCodeV3StatusPriceValue(rawValue);
+    if (statusPrice) {
+      cell.text = statusPrice.label;
+      cell.sub = formatCodeV3Price(statusPrice.price);
+    }
     const statusClass = getCodeV3StatusClass(rawValue) || "";
     const backgroundClass = getCodeV3CellBackgroundClass(rawValue) || "";
     if (backgroundClass.includes("failed") || statusClass.includes("failed")) cell.tone = "failed";
@@ -1788,14 +1796,14 @@ function getCodeV3PrimaryHeaderIndices(modelColumnIndex = -1) {
   }, []);
 }
 
+// 状态语调由 benchmark-domain.js 统一判定：桌面表、移动端卡片、导出图片
+// 与排序共享同一份名单，Timeout 归入 failed 语调。
 function getCodeV3StatusClass(value) {
   if (state.currentCategory !== "code_v3") return null;
-  const normalized = String(value ?? "").trim().toLowerCase();
-  if (!normalized) return null;
-  if (normalized === "skip") return "codev3-status codev3-status--skip";
-  if (normalized.startsWith("failed")) return "codev3-status codev3-status--failed";
-  if (normalized.startsWith("pending")) return "codev3-status codev3-status--pending";
-  return null;
+  const tone = getCodeV3StatusTone(value);
+  // Pass 用单元格底色表达，不加状态文字样式。
+  if (!tone || tone === "pass") return null;
+  return `codev3-status codev3-status--${tone}`;
 }
 
 function getCodeV3GradeCellClass(value) {
@@ -1817,12 +1825,10 @@ function getCodeV3ColumnClasses(header, columnIndex, modelColumnIndex) {
 
 function getCodeV3CellBackgroundClass(value) {
   if (state.currentCategory !== "code_v3") return null;
-  const normalized = String(value ?? "").trim().toLowerCase();
-  if (!normalized) return null;
-  if (normalized === "pass") return "codev3-cell--pass";
-  if (normalized.startsWith("failed")) return "codev3-cell--failed";
-  if (normalized.startsWith("pending")) return "codev3-cell--pending";
-  return null;
+  const tone = getCodeV3StatusTone(value);
+  // Skip 只有文字颜色，没有整格底色。
+  if (!tone || tone === "skip") return null;
+  return `codev3-cell--${tone}`;
 }
 
 function parseCodeV3RankGrade(value) {
@@ -1839,6 +1845,24 @@ function formatCodeV3Price(price) {
 function appendCodeV3ValueContent(target, value) {
   const parsed = parseCodeV3RankGrade(value);
   if (!parsed) {
+    // 状态文字带括号价格时（Timeout(132.23)）复用档位格的 result 结构，
+    // 让价格以 .codev3-price 小字显示，并按当前语言换算币种。
+    const statusPrice = state.currentCategory === "code_v3" ? parseCodeV3StatusPriceValue(value) : null;
+    const price = statusPrice ? formatCodeV3Price(statusPrice.price) : null;
+    if (statusPrice && price) {
+      const result = document.createElement("span");
+      result.className = "codev3-result";
+      const label = document.createElement("span");
+      label.className = "codev3-score";
+      label.textContent = statusPrice.label;
+      result.appendChild(label);
+      const priceLabel = document.createElement("span");
+      priceLabel.className = "codev3-price";
+      priceLabel.textContent = price;
+      result.appendChild(priceLabel);
+      target.appendChild(result);
+      return;
+    }
     target.textContent = value;
     return;
   }
