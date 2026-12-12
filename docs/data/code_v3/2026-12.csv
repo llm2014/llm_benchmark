@@ -1,5 +1,6 @@
 Model,Simple Model(H),Animation(J),Data Process(K),Metal(L),Science(M),Rust App(N),Debug(O),Layout(P),Optimization(Q),Scaffold,Think
 Opus 5.5 (max),Pass,4/A+($53.57),Perfect($33.44),6/A($46.49),2/A+($209.97),Skip,6/A($29.23),18/B($142.89),Pending,Claude Code,1
+GPT-6.3 Astra (high),Pass,Perfect($5.40),Pass,Skip,8/A($6.55),2/A+($5.83),8/B+($7.24),12/B($4.35),B($4.70),Codex CLI,1
 GPT-6.2 Astra (max),Pass,Pass,Pass,8/B+($7.71),10/A($8.42),Skip,8/B+($5.74),30/C+($5.77),B+($14.64),Codex CLI,1
 Gemini 4 Neon (xhigh),4/A($1.96),6/A+($2.81),Pass,Pending,8/B+($4.56),Pending,10/B+($3.32),32/C+($3.30),Perfect($11.69),OpenCode CLI,1
 GPT-6 Astra (max),5/A+($6.02),4/A+($10.99),5/A($8.89),8/B+($16.61),10/A($13.22),Skip,Skip,Skip,Skip,Codex CLI,1

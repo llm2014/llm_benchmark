@@ -601,6 +601,61 @@
       ]
     },
     {
+      "rowId": "GPT-6.3 Astra (high)",
+      "tasks": [
+        {
+          "taskId": "J",
+          "lines":{
+            "zh-CN":[
+              "+ 合理使用外部资源，是整体美观度极高",
+              "+ 整体质感和动画细化极高"
+            ],
+            "en-US":[
+              "+ Rational use of external resources results in exceptional overall aesthetic appeal",
+              "+ Overall texture and animated detail refinement are of an exceptionally high standard"
+            ]
+          }
+        },
+        {
+          "taskId": "M",
+          "lines":{
+            "zh-CN":[
+              "+ 整体观感继承前代，但细节更丰富"
+            ],
+            "en-US":[
+              "+ The overall look carries over from its predecessor, but with richer detail"
+            ]
+          }
+        },
+        {
+          "taskId": "P",
+          "lines":{
+            "zh-CN":[
+              "+ 版面具有设计感，内容和留白均衡",
+              "+ 选图和配图美观",
+              "- 对阅读者的心理预期把握不够"
+            ],
+            "en-US":[
+              "+ The layout exudes a sense of design, with a well-balanced mix of content and negative space",
+              "+ Both the selected images and supporting visuals are aesthetically pleasing",
+              "- Lacks sufficient insight into the reader's psychological expectations"
+            ]
+          }
+        },
+        {
+          "taskId": "Q",
+          "lines":{
+            "zh-CN":[
+              "# 29.9x->32.3x"
+            ],
+            "en-US":[
+              "# 29.9x->32.3x"
+            ]
+          }
+        }
+      ]
+    },
+    {
       "rowId": "GPT-6.2 Astra (max)",
       "tasks": [
         {
