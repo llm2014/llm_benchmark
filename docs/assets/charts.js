@@ -1,4 +1,4 @@
-import { t } from "./i18n.js?v=20261210-timeout-price";
+import { t } from "./i18n.js?v=20261214-charts";
 import {
   CATEGORY_CHART_CONFIG,
   TRENDS_SUPPORTED,
@@ -516,6 +516,8 @@ export function createCharts({
   findModelColumnIndex,
   getModelLogoImage,
 }) {
+  // The CDN script runs before this module. Its failure must not block the table.
+  const available = typeof Chart === "function";
   const chartInstances = new Map();
   let trendsChartInstance = null;
   const radarState = {
@@ -594,7 +596,9 @@ export function createCharts({
   function renderTrendsStatus() {
     if (!elements.trendsNote) return;
     const category = state.trends.category;
-    if (state.trends.loading) {
+    if (!available) {
+      elements.trendsNote.textContent = t("chart.unavailable");
+    } else if (state.trends.loading) {
       elements.trendsNote.textContent = t("trends.loading");
     } else if (!category || !TRENDS_SUPPORTED.has(category)) {
       elements.trendsNote.textContent = t("trends.unsupported");
@@ -620,7 +624,7 @@ export function createCharts({
   }
 
   function renderTrendsChart() {
-    if (!elements.trendsCanvas || state.view !== "trends") return;
+    if (!available || !elements.trendsCanvas || state.view !== "trends") return;
     if (state.trends.loading || !state.trends.months.length) return;
 
     const months = state.trends.months;
@@ -857,6 +861,13 @@ export function createCharts({
 
     if (elements.chartSectionHeading) {
       elements.chartSectionHeading.textContent = t("chart.section.title");
+    }
+    if (!available) {
+      FIGURE_ORDER.forEach((metric) => hideFigure(metric, elements.chartFigures[metric]));
+      if (elements.chartSectionNote) {
+        elements.chartSectionNote.textContent = t("chart.unavailable");
+      }
+      return;
     }
 
     // Re-render invalidates every readout left over from the previous dataset.
@@ -1466,6 +1477,7 @@ export function createCharts({
   }
 
   return {
+    available,
     renderChart,
     renderRadarChart,
     renderTrends,

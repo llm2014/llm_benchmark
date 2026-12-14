@@ -6,7 +6,7 @@ import {
   onLocaleChange,
   setLocale,
   t,
-} from "./i18n.js?v=20261210-timeout-price";
+} from "./i18n.js?v=20261214-charts";
 import {
   CATEGORY_CHART_CONFIG,
   CATEGORY_ORDER,
@@ -38,7 +38,7 @@ import {
   resolveCodeV3Insight,
   sortRows as sortBenchmarkRows,
 } from "./benchmark-domain.js?v=20261210-timeout-price";
-import { createCharts } from "./charts.js?v=20261210-timeout-price";
+import { createCharts } from "./charts.js?v=20261214-charts";
 import { exportTableImage } from "./table-export.js?v=20261210-timeout-price";
 import { exportCoverImage } from "./cover-export.js?v=20261210-timeout-price";
 
@@ -3394,6 +3394,7 @@ function buildTrendsCategoryOptions() {
 /* ---------------- 趋势视图 ---------------- */
 
 async function ensureTrendsData() {
+  if (!charts.available) return;
   const category = state.trends.category;
   if (!category || !TRENDS_SUPPORTED.has(category)) {
     state.trends.months = [];
