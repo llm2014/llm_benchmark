@@ -463,6 +463,26 @@ main {
   margin: 0 auto;
 }
 
+/* Agentic 榜单列数会随评测任务增长，版心不再写死像素值：
+   宽屏时随表格内容宽度扩展并居中，列数回落后仍保留 1350px 版面；
+   视口不足时由表格容器内部横向滚动承接，其他榜单与趋势视图不变。 */
+@media (min-width: 1350px) {
+  main:has(#boardView:not([hidden]) #tableContainer.table-container--codev3) {
+    width: auto;
+    min-width: min(1350px, 100%);
+    max-width: max-content;
+  }
+
+  /* 版心宽度只由 Agentic 表格本身决定。其余区块照常铺满版心，
+     但不再用自身的长文本参与版心的 max-content 计算，
+     避免英文说明等更宽的内容反过来把模型列撑宽。 */
+  main:has(#boardView:not([hidden]) #tableContainer.table-container--codev3) > .view-tabs,
+  main:has(#boardView:not([hidden]) #tableContainer.table-container--codev3) #boardView > :not(.table-wrapper),
+  main:has(#boardView:not([hidden]) #tableContainer.table-container--codev3) .table-note {
+    contain: inline-size;
+  }
+}
+
 /* ---------------- 视图切换（榜单 / 趋势） ---------------- */
 
 .view-tabs {
@@ -1936,9 +1956,8 @@ main {
   text-align: center;
 }
 
-/* 宽屏按完整模型名分配列宽；窄屏仍使用 250px 冻结列和横向滚动。
-   版面宽度已与「推理」统一到 main 的 1350px，任务列定宽后表格会略宽于版面
-   （2026-11 有 8 个任务列时约 1384px > 1302px），仍由容器内横向滚动承接。 */
+/* 宽屏按完整模型名分配列宽，版心随表格内容宽度自适应（见 main 规则）；
+   窄屏与视口不足时仍使用 250px 冻结列，由容器内横向滚动承接。 */
 @media (min-width: 1350px) {
   #tableContainer.table-container--codev3 table {
     table-layout: auto;
