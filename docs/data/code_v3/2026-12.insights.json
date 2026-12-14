@@ -346,6 +346,22 @@
       ]
     },
     {
+      "rowId": "DeepSeek V4.1 Flash 1214 (max)",
+      "tasks": [
+        {
+          "taskId": "Q",
+          "lines":{
+            "zh-CN":[
+              "# 14.3x->17.5x"
+            ],
+            "en-US":[
+              "# 14.3x->17.5x"
+            ]
+          }
+        }
+      ]
+    },
+    {
       "rowId": "DeepSeek V4.1 Flash 1017 (max)",
       "tasks": [
         {
