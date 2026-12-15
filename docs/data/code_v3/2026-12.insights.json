@@ -349,6 +349,32 @@
       "rowId": "DeepSeek V4.1 Flash 1214 (max)",
       "tasks": [
         {
+          "taskId": "L",
+          "lines":{
+            "zh-CN":[
+              "+ 优秀外围 UI",
+              "- 只有少量交互要求不遵守"
+            ],
+            "en-US":[
+              "+ Excellent UI",
+              "- Ignore a few interaction requirements"
+            ]
+          }
+        },
+        {
+          "taskId": "N",
+          "lines":{
+            "zh-CN":[
+              "- 三方库 API 不够熟悉",
+              "- 视觉能力不足，无法发现明显画面硬伤"
+            ],
+            "en-US":[
+              "- Not familiar with third-party library APIs",
+              "- Limited visual capability, can not detect obvious graphic flaws"
+            ]
+          }
+        },
+        {
           "taskId": "Q",
           "lines":{
             "zh-CN":[
