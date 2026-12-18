@@ -40,7 +40,8 @@
       "Mistral": [
         "Magistral Medium 2506 (Think)",
         "Mistral Medium 3.5",
-        "Mistral Large 4 (high)"
+        "Mistral Large 4 (high)",
+        "Mistral 5 Flash (max)"
       ],
       "DeepSeek": [
         "DeepSeek V3.1 (Think)",
