@@ -824,6 +824,72 @@
           }
         }
       ]
+    },
+    {
+      "rowId": "Mistral 5 Flash (max)",
+      "tasks": [
+        {
+          "taskId": "J",
+          "lines":{
+            "zh-CN":[
+              "+ 能充分查阅资料，反复视觉对比，达到高还原度",
+              "- 动画各环节错误较多，不在意细节"
+            ],
+            "en-US":[
+              "+ Capable of conducting thorough research and performing repeated visual comparisons to achieve a high degree of fidelity",
+              "- Prone to numerous errors throughout the animation process; pays little attention to detail"
+            ]
+          }
+        },
+        {
+          "taskId": "M",
+          "lines":{
+            "zh-CN":[
+              "# 整体布局风格近似 GPT-6.1-Sol",
+              "- 内容表现粗糙"
+            ],
+            "en-US":[
+              "# Overall layout style resembles GPT-6.1-Sol",
+              "- Content presentation is crude"
+            ]
+          }
+        },
+        {
+          "taskId": "O",
+          "lines": {
+            "zh-CN": [
+              "- 无法修复根源问题"
+            ],
+            "en-US": [
+              "- Unable to fix the root cause"
+            ]
+          }
+        },
+        {
+          "taskId": "Q",
+          "lines":{
+            "zh-CN":[
+              "- 策略低效，验证多种方法只有少数是正向",
+              "- 投机倾向，企图用非直接优化手段来达到纸面数值变好"
+            ],
+            "en-US":[
+              "- The strategy is inefficient; out of the various methods tested, only a few yielded positive results",
+              "- A speculative tendency, involving attempts to take shortcuts or resort to underhanded methods to achieve optimization in terms of numerical metrics"
+            ]
+          }
+        },
+        {
+          "taskId": "Q",
+          "lines":{
+            "zh-CN":[
+              "# 6.89x->7.58x"
+            ],
+            "en-US":[
+              "# 6.89x->7.58x"
+            ]
+          }
+        }
+      ]
     }
   ]
 }
