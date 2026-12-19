@@ -385,6 +385,10 @@ const TRANSLATIONS = {
     "zh-CN": "图表",
     "en-US": "Figures",
   },
+  "chart.unavailable": {
+    "zh-CN": "图表加载失败，请刷新页面重试。",
+    "en-US": "Charts failed to load. Refresh the page to retry.",
+  },
   "chart.section.count": {
     "zh-CN": "共 {{n}} 幅",
     "en-US": "{{n}} figures",
