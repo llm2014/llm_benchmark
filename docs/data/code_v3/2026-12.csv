@@ -22,6 +22,7 @@ Step 5 (max),8/B(13.22),23/C(43.71),15/C(144.87),Skip,20/C(39.81),Skip,Failed,Sk
 Mistral 5 Flash (max),14/B($1.17),23/C($1.76),Skip,Skip,24/C($1.18),Skip,22/D($3.56),Skip,D($1.62),Claude Code,1
 Hy4 flash (high),8/B(0.37),22/C(0.94),Skip,Skip,21/C(2.18),Skip,Failed,Skip,Skip,Claude Code,1
 Muse Ember 1.1 (max),12/B($0.06),26/C($0.09),Skip,Skip,22/C($0.10),Skip,26/D($0.15),Skip,Skip,Claude Code,1
+Seed-2.2-Turbo (max),12/B(3.66),31/D(9.79),Skip,Skip,27/D(5.03),Skip,26/D(13.00),Skip,Skip,Claude Code,1
 Haiku 5.5 (xhigh),14/B($1.22),Failed,28/D+($2.78),Skip,Skip,Skip,Skip,Skip,Skip,Claude Code,1
 Seed-2.1-Pro 0915 (high),11/B(20.89),Failed,30/D(71.77),Skip,Skip,Skip,Skip,Skip,Skip,Claude Code,1
 ERNIE-5.5-Flash-Preview (high),8/B(6.91),Failed,Skip,Skip,Skip,Skip,Skip,Skip,Skip,Claude Code,1

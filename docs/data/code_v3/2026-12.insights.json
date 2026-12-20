@@ -932,6 +932,54 @@
           }
         }
       ]
+    },
+    {
+      "rowId": "Seed-2.2-Turbo (max)",
+      "tasks": [
+        {
+          "taskId": "J",
+          "lines":{
+            "zh-CN": [
+              "- 物体造型糟糕，还原度低",
+              "- 动画细节错误过多，违背运动规律",
+              "- 周边 UI 粗糙，文字重叠等"
+            ],
+            "en-US": [
+              "- The shape of the object is poor and the degree of restoration is low", 
+              "- There are too many errors in animation details and violate the laws of motion", 
+              "- Rough surrounding UI, overlapping text, etc"
+            ]
+          }
+        },
+        {
+          "taskId": "M",
+          "lines":{
+            "zh-CN": [
+              "- 模型极度粗糙，几乎不可辨认内容，接近不可用",
+              "- 纹理粗糙，大部分是纯色贴图",
+              "- 其他 UI 要求大面积不遵循"
+            ],
+            "en-US": [
+              "- The model is extremely crude, content is barely recognizable, rendering it nearly unusable",
+              "- Textures are crude, consisting mostly of solid-color textures",
+              "- Fails to follow UI requirements"
+            ]
+          }
+        },
+        {
+          "taskId": "O",
+          "lines":{
+            "zh-CN": [
+              "- 一次推进只修复少数 Bug",
+              "- 核心 Bug 多次返工，异常表现各不相同"
+            ],
+            "en-US": [
+              "- Each push fixes only a small number of bugs",
+              "- Core bugs require multiple rounds of rework, with symptoms varying each time"
+            ]
+          }
+        }
+      ]
     }
   ]
 }
