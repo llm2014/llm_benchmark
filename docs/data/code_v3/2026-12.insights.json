@@ -826,6 +826,48 @@
       ]
     },
     {
+      "rowId": "Gemini Helium (xhigh)",
+      "tasks": [
+        {
+          "taskId": "J",
+          "lines":{
+            "zh-CN":[
+              "+ 动画本身做的美观且流畅",
+              "- 周边逻辑粗糙，与交互脱节，内容矛盾等"
+            ],
+            "en-US":[
+              "+ The animation itself is aesthetically pleasing and fluid",
+              "- The underlying logic is poorly developed, disconnected from the interactions, and contains internal contradictions"
+            ]
+          }
+        },
+        {
+          "taskId": "M",
+          "lines":{
+            "zh-CN":[
+              "# 模型精度相比 Hydrogen/Neon 有提升，但仍然不高",
+              "- 不注重画面内在逻辑"
+            ],
+            "en-US":[
+              "# Model accuracy is improved compared to Hydrogen/Neon, but remains low",
+              "- Lacks attention to the internal logic of the imagery"
+            ]
+          }
+        },
+        {
+          "taskId": "O",
+          "lines": {
+            "zh-CN": [
+              "- 遗漏一处明显可被截图发现的 Bug"
+            ],
+            "en-US": [
+              "- Missed a bug that would have been clearly visible in a screenshot"
+            ]
+          }
+        }
+      ]
+    },
+    {
       "rowId": "Mistral 5 Flash (max)",
       "tasks": [
         {
