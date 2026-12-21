@@ -6,7 +6,7 @@ import {
   onLocaleChange,
   setLocale,
   t,
-} from "./i18n.js?v=20261210-timeout-price";
+} from "./i18n.js?v=20261221-share-tab-3";
 import {
   CATEGORY_CHART_CONFIG,
   CATEGORY_ORDER,
@@ -37,10 +37,11 @@ import {
   parseSortableNumber,
   resolveCodeV3Insight,
   sortRows as sortBenchmarkRows,
-} from "./benchmark-domain.js?v=20261210-timeout-price";
-import { createCharts } from "./charts.js?v=20261210-timeout-price";
-import { exportTableImage } from "./table-export.js?v=20261210-timeout-price";
-import { exportCoverImage } from "./cover-export.js?v=20261210-timeout-price";
+} from "./benchmark-domain.js?v=20261221-share-tab-3";
+import { createCharts } from "./charts.js?v=20261221-share-tab-3";
+import { exportTableImage } from "./table-export.js?v=20261221-share-tab-3";
+import { exportCoverImage } from "./cover-export.js?v=20261221-share-tab-3";
+import { createShareBoardCard } from "./share-board-card.js?v=20261221-share-tab-3";
 
 const DATASET_TITLE_KEYS = {
   月榜: "dataset.title.monthly",
@@ -245,6 +246,8 @@ const elements = {
   exportImageLabel: document.getElementById("exportImageLabel"),
   exportCoverButton: document.getElementById("exportCoverButton"),
   exportCoverLabel: document.getElementById("exportCoverLabel"),
+  exportShareCardButton: document.getElementById("exportShareCardButton"),
+  exportShareCardLabel: document.getElementById("exportShareCardLabel"),
   coverDialog: document.getElementById("coverDialog"),
   coverDialogTitle: document.getElementById("coverDialogTitle"),
   coverDialogHint: document.getElementById("coverDialogHint"),
@@ -283,6 +286,18 @@ const charts = createCharts({
   findModelColumnIndex,
   getModelLogoImage,
 });
+
+// 榜单分享卡：读当前（已筛选、已排序）的表格行，纯 Canvas 出图
+const shareBoardCard = createShareBoardCard({
+  t,
+  state,
+  buildDatasetKey,
+  getHeaderLabel,
+  formatCellForDisplay,
+  getModelLogoImage,
+  translateDatasetTitle,
+});
+
 let isApplyingHashState = false;
 let insightPopover = null;
 let insightBackdrop = null;
@@ -297,12 +312,14 @@ init().catch((error) => {
   showPlaceholder(t("placeholders.loadingError"));
 });
 
-// 「保存图片」与「导出封面」是 ?simple 模式的配图工具，常规视图不展示。
-// 按钮在 HTML 中默认 hidden，避免脚本执行前短暂闪现；仅 simple 模式解除。
+// 「保存图片」「导出封面」是 ?simple 模式的配图工具；「分享卡」面向常规访客，仅非 simple 模式出现。
+// 按钮在 HTML 中默认 hidden，避免脚本执行前短暂闪现；由本函数按当前模式解除。
 function initializeExportButtonsVisibility() {
-  if (!SIMPLE_MODE) return;
   for (const button of [elements.exportImageButton, elements.exportCoverButton]) {
-    if (button) button.hidden = false;
+    if (button) button.hidden = !SIMPLE_MODE;
+  }
+  if (elements.exportShareCardButton) {
+    elements.exportShareCardButton.hidden = SIMPLE_MODE;
   }
 }
 
@@ -472,6 +489,14 @@ function updateStaticCopy() {
   }
   if (elements.coverDialogList) {
     elements.coverDialogList.setAttribute("aria-label", t("cover.dialog.title"));
+  }
+  if (elements.exportShareCardLabel) {
+    elements.exportShareCardLabel.textContent = t("table.share.button");
+  }
+  if (elements.exportShareCardButton) {
+    const shareCardLabel = t("table.share.aria");
+    elements.exportShareCardButton.setAttribute("aria-label", shareCardLabel);
+    elements.exportShareCardButton.title = shareCardLabel;
   }
   if (elements.footerNote) {
     elements.footerNote.textContent = t("footer.note");
@@ -1055,6 +1080,20 @@ function bindEventHandlers() {
   }
   if (elements.exportCoverButton) {
     elements.exportCoverButton.addEventListener("click", handleExportCoverClick);
+  }
+  if (elements.exportShareCardButton) {
+    elements.exportShareCardButton.addEventListener("click", () => {
+      if (shareBoardCard.canShare()) {
+        shareBoardCard.open();
+        return;
+      }
+      const label = elements.exportShareCardLabel;
+      if (!label) return;
+      label.textContent = t("table.share.empty");
+      window.setTimeout(() => {
+        label.textContent = t("table.share.button");
+      }, 1800);
+    });
   }
   if (elements.coverDialogCancel) {
     elements.coverDialogCancel.addEventListener("click", closeCoverDialog);

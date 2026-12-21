@@ -30,7 +30,7 @@
     />
 
     <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png" />
-    <link rel="stylesheet" href="assets/styles.css?v=20261210-timeout-price" />
+    <link rel="stylesheet" href="assets/styles.css?v=20261221-share-tab-3" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -103,6 +103,21 @@
         </button>
         <div class="view-tabs-categories" id="viewTabsCategories" role="group" aria-label=""></div>
         <button id="viewTabTrends" type="button" class="view-tab"></button>
+        <button
+          id="exportShareCardButton"
+          type="button"
+          class="view-tab view-tab--share"
+          aria-label=""
+          hidden
+        >
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            <circle cx="12" cy="3.5" r="1.8" />
+            <circle cx="4" cy="8" r="1.8" />
+            <circle cx="12" cy="12.5" r="1.8" />
+            <path d="M5.6 7.1 10.4 4.4M5.6 8.9 10.4 11.6" />
+          </svg>
+          <span id="exportShareCardLabel"></span>
+        </button>
       </nav>
 
       <div id="boardView">
@@ -272,6 +287,26 @@
       </div>
     </div>
 
-    <script src="assets/app.js?v=20261210-timeout-price" type="module"></script>
+    <div id="shareCardDialog" class="cover-dialog" hidden>
+      <div class="cover-dialog-backdrop" data-share-card-dismiss></div>
+      <div
+        class="cover-dialog-panel share-card-dialog-panel"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="shareCardDialogTitle"
+      >
+        <h2 id="shareCardDialogTitle" class="cover-dialog-title"></h2>
+        <p id="shareCardDialogHint" class="cover-dialog-hint"></p>
+        <img id="shareCardPreview" class="share-card-preview" alt="" />
+        <div class="cover-dialog-actions">
+          <button id="shareCardClose" type="button" class="cover-dialog-button"></button>
+          <button id="shareCardCopyLink" type="button" class="cover-dialog-button"></button>
+          <button id="shareCardCopyImage" type="button" class="cover-dialog-button"></button>
+          <button id="shareCardDownload" type="button" class="cover-dialog-button cover-dialog-button--primary"></button>
+        </div>
+      </div>
+    </div>
+
+    <script src="assets/app.js?v=20261221-share-tab-3" type="module"></script>
   </body>
 </html>
