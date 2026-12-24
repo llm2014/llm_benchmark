@@ -670,6 +670,50 @@
       ]
     },
     {
+      "rowId": "Kimi-K3.2-Flash (max)",
+      "tasks": [
+        {
+          "taskId": "M",
+          "lines":{
+            "zh-CN":[
+              "+ 周边 UI 精美且细致",
+              "- 偏向堆满细节，但没有对细节的掌控力",
+              "- 部分场景有偷懒倾向，只做朝向镜头一侧的内容"
+            ],
+            "en-US":[
+              "+ The surrounding UI is exquisite and detailed",
+              "- Tends toward an overabundance of detail, yet lacks the ability to effectively manage those details",
+              "- In some scenes, there’s a tendency to cut corners, only the side facing the camera is fleshed out"
+            ]
+          }
+        },
+        {
+          "taskId": "O",
+          "lines": {
+            "zh-CN": [
+              "- 已经看见了 Bug 根源，但害怕破坏原始代码结构而不敢改",
+              "- 复杂 Bug 需要做大量试探，效率低下"
+            ],
+            "en-US": [
+              "- The root cause of a bug has been identified, but there is hesitation to fix it for fear of disrupting the original code structure",
+              "- Complex bugs require extensive trial-and-error, leading to low efficiency"
+            ]
+          }
+        },
+        {
+          "taskId": "Q",
+          "lines":{
+            "zh-CN":[
+              "# 21x->28.4x"
+            ],
+            "en-US":[
+              "# 21x->28.4x"
+            ]
+          }
+        }
+      ]
+    },
+    {
       "rowId": "GPT-6.3 Astra (high)",
       "tasks": [
         {
