@@ -643,6 +643,33 @@
       ]
     },
     {
+      "rowId": "Hy4.1 flash (high)",
+      "tasks": [
+        {
+          "taskId": "O",
+          "lines": {
+            "zh-CN": [
+              "- 只解决表面问题，定位不够深入"
+            ],
+            "en-US": [
+              "- Addresses only surface-level issues; lacks in-depth diagnosis"
+            ]
+          }
+        },
+        {
+          "taskId": "Q",
+          "lines":{
+            "zh-CN":[
+              "# 13.1x->17x"
+            ],
+            "en-US":[
+              "# 13.1x->17x"
+            ]
+          }
+        }
+      ]
+    },
+    {
       "rowId": "GPT-6.3 Astra (high)",
       "tasks": [
         {

@@ -15,6 +15,7 @@ GLM-5.4 (max),6/B+(72.76),14/B(222.77),Failed,Skip,22/B(309.51),Skip,22/D(168.09
 Kimi-K3.1-Pro (max),5/B+(12.60),17/B(38.77),11/B(80.81),13/D+(110.89),16/B(25.80),23/C(221.21),26/D(213.92),Skip,D(54.30),Kimi Code,1
 Qwen4-Max(xhigh),10/B(8.91),20/C(21.68),8/B(15.71),Skip,19/C(23.31),Skip,20/C(23.96),46/C(5.91),D(11.07),Claude Code,1
 Grok 4.7 (high),8/B($7.81),14/C+($4.77),12/C+($20.21),Skip,Skip,Skip,Skip,Skip,Skip,Grok Build,1
+Hy4.1 flash (high),6/B+(0.38),20/C(0.74),Skip,Skip,18/C+(1.06),Skip,26/D(1.27),Skip,C(2.16),Claude Code,1
 GLM-5.3 (max),8/B+(11.48),20/C+(90.76),30/D(83.29),24/D(343.68),Failed,34/C(252.10),Skip,Skip,Skip,Claude Code,1
 Qwen3.8-Max-0902 (xhigh),8/B(28.26),21/C(102.71),13/D(211.18),Skip,26/D(347.42),Skip,Skip,Skip,Skip,Claude Code,1
 MiMo-V2.6-Pro (high),16/C(10.11),14/B(7.23),Failed,Skip,Failed,Skip,Skip,Skip,Skip,Claude Code,1
