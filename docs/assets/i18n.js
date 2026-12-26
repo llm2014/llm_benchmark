@@ -502,8 +502,8 @@ const TRANSLATIONS = {
     "en-US": "1 figure",
   },
   "agenticChart.figure.title": {
-    "zh-CN": "平均档位 × 平均耗时分布",
-    "en-US": "Average Grade × Average Duration",
+    "zh-CN": "平均档位 × 平均耗时分布 (预览版)",
+    "en-US": "Average Grade × Average Duration (Preview)",
   },
   "agenticChart.axis.duration": {
     "zh-CN": "平均耗时（分钟）",
