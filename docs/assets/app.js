@@ -359,7 +359,7 @@ function createEmptyCodeV3InsightIndex() {
     schemaVersion: 1,
     datasetKey: "",
     defaultLocale: FALLBACK_LOCALE,
-    byRow: new Map(),
+    byRowKey: new Map(),
   };
 }
 
@@ -2206,10 +2206,12 @@ function hideCodeV3InsightPopover(cell = null) {
   insightBackdrop?.classList.remove("is-visible");
 }
 
-function getCodeV3InsightContext(rowId, header, { value = "", meta = null } = {}) {
+function getCodeV3InsightContext(rowId, header, { value = "", meta = null, rowKey = "" } = {}) {
   const taskId = extractCodeV3TaskId(header);
-  if (!rowId || !taskId) return null;
-  const insight = resolveCodeV3Insight(state.insights, rowId, taskId, state.locale);
+  // rowKey is the stable lookup key (source row index); rowId is the model name,
+  // used only as the popover title.
+  if (!rowKey || !taskId) return null;
+  const insight = resolveCodeV3Insight(state.insights, rowKey, taskId, state.locale);
   if (!insight) return null;
 
   const parsed = parseCodeV3MinusGrade(value);
@@ -2224,8 +2226,8 @@ function getCodeV3InsightContext(rowId, header, { value = "", meta = null } = {}
   return { rowId, taskId, taskLabel, insight, metrics };
 }
 
-function attachCodeV3InsightCell(cell, { rowId, header, value = "", meta = null }) {
-  const context = getCodeV3InsightContext(rowId, header, { value, meta });
+function attachCodeV3InsightCell(cell, { rowId, rowKey, header, value = "", meta = null }) {
+  const context = getCodeV3InsightContext(rowId, header, { value, meta, rowKey });
   if (!context) return;
   const popover = ensureCodeV3InsightPopover();
   cell.classList.add("codev3-cell--has-insight");
@@ -2237,8 +2239,8 @@ function attachCodeV3InsightCell(cell, { rowId, header, value = "", meta = null 
   cell.addEventListener("blur", () => hideCodeV3InsightPopover(cell));
 }
 
-function attachMobileCodeV3InsightTarget(target, { rowId, header, value = "", meta = null }) {
-  const context = getCodeV3InsightContext(rowId, header, { value, meta });
+function attachMobileCodeV3InsightTarget(target, { rowId, rowKey, header, value = "", meta = null }) {
+  const context = getCodeV3InsightContext(rowId, header, { value, meta, rowKey });
   if (!context) return;
   const popover = ensureCodeV3InsightPopover();
   target.classList.add("mobile-codev3-insight-trigger");
@@ -2356,7 +2358,7 @@ function appendCardMetric(metricsContainer, metric, isPrimary = false) {
   metricsContainer.appendChild(item);
 }
 
-function appendStructuredMetric(rowElement, metric, rowId = "") {
+function appendStructuredMetric(rowElement, metric, rowId = "", rowKey = "") {
   const item = document.createElement("div");
   item.className = "mobile-card-row-metric";
   if (metric.tone === "muted") {
@@ -2384,6 +2386,7 @@ function appendStructuredMetric(rowElement, metric, rowId = "") {
   if (state.currentCategory === "code_v3") {
     attachMobileCodeV3InsightTarget(item, {
       rowId,
+      rowKey,
       header: metric.rawHeader,
       value: metric.value,
       meta: metric.meta,
@@ -2427,11 +2430,12 @@ function renderCodeV3PrimaryRows(card, row, modelColumnIndex, usedIndices) {
   const rowElement = document.createElement("div");
   rowElement.className = "mobile-card-row mobile-card-row--codev3-primary";
   const rowId = modelColumnIndex >= 0 ? String(row.cells[modelColumnIndex] ?? "").trim() : "";
+  const rowKey = String(row.sourceIndex ?? "");
 
   primaryIndices.forEach((index) => {
     const metric = buildMetricFromIndex(row, index, usedIndices);
     if (metric) {
-      appendStructuredMetric(rowElement, metric, rowId);
+      appendStructuredMetric(rowElement, metric, rowId, rowKey);
     }
   });
 
@@ -2452,6 +2456,7 @@ function renderStructuredCardRows(card, row, layout, headerIndexMap, usedIndices
 
   let rendered = hasCodeV3PrimaryRows;
   const rowId = modelColumnIndex >= 0 ? String(row.cells[modelColumnIndex] ?? "").trim() : "";
+  const rowKey = String(row.sourceIndex ?? "");
 
   layout.rows.forEach((rowConfig) => {
     const fields = Array.isArray(rowConfig?.fields) ? rowConfig.fields : [];
@@ -2479,7 +2484,7 @@ function renderStructuredCardRows(card, row, layout, headerIndexMap, usedIndices
     const normalizedColumns = Math.max(1, columns);
     rowElement.style.setProperty("--mobile-card-row-columns", String(normalizedColumns));
 
-    rowMetrics.forEach((metric) => appendStructuredMetric(rowElement, metric, rowId));
+    rowMetrics.forEach((metric) => appendStructuredMetric(rowElement, metric, rowId, rowKey));
     if (rowConfig.fillWithPlaceholders && rowMetrics.length < normalizedColumns) {
       for (let i = rowMetrics.length; i < normalizedColumns; i += 1) {
         appendStructuredPlaceholder(rowElement);
@@ -2719,6 +2724,7 @@ function renderTable() {
   state.filteredRows.forEach((row) => {
     const tr = document.createElement("tr");
     const rowId = modelColumnIndex >= 0 ? String(row.cells[modelColumnIndex] ?? "").trim() : "";
+    const rowKey = String(row.sourceIndex ?? "");
     const family = modelColumnIndex >= 0 ? getModelFamily(row.cells[modelColumnIndex]) : "";
     if (family) {
       tr.dataset.family = family;
@@ -2774,6 +2780,7 @@ function renderTable() {
       if (isCodeV3Table && columnIndex !== modelColumnIndex) {
         attachCodeV3InsightCell(td, {
           rowId,
+          rowKey,
           header: state.headers[columnIndex],
           value: displayValue,
           meta: getCellMetric(row, columnIndex),

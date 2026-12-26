@@ -55,9 +55,11 @@ function materializeMetrics(payload, keys) {
 /** Rebuild the sidecar-shaped payload the existing insight index expects. */
 function buildInsightIndex(payload) {
   const rows = [];
-  (payload.rows || []).forEach((row) => {
+  // The row key is the position in the JSON `rows` array. Model names are not
+  // unique within a dataset, so they cannot identify which row owns an insight.
+  (payload.rows || []).forEach((row, index) => {
     const tasks = Object.entries(row.insights || {}).map(([taskId, lines]) => ({ taskId, lines }));
-    if (tasks.length) rows.push({ rowId: row.cells?.model ?? "", tasks });
+    if (tasks.length) rows.push({ rowKey: String(index), tasks });
   });
   return buildCodeV3InsightIndex({
     schemaVersion: payload.schemaVersion,

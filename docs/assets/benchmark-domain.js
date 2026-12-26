@@ -483,13 +483,16 @@ export function parseCodeV3InsightLine(value) {
   return { marker, kind, text };
 }
 
+/** Insights are keyed by a stable per-dataset row key, never by model name:
+ *  a dataset can contain two rows with the same model, and sharing a key would
+ *  make one row's insight overwrite the other's on hover. */
 export function buildCodeV3InsightIndex(payload) {
-  const byRow = new Map();
+  const byRowKey = new Map();
   const rows = Array.isArray(payload?.rows) ? payload.rows : [];
 
   rows.forEach((row) => {
-    const rowId = String(row?.rowId ?? "").trim();
-    if (!rowId || !Array.isArray(row?.tasks)) return;
+    const rowKey = String(row?.rowKey ?? "").trim();
+    if (!rowKey || !Array.isArray(row?.tasks)) return;
 
     const byTask = new Map();
     row.tasks.forEach((task) => {
@@ -511,7 +514,7 @@ export function buildCodeV3InsightIndex(payload) {
     });
 
     if (byTask.size) {
-      byRow.set(rowId, byTask);
+      byRowKey.set(rowKey, byTask);
     }
   });
 
@@ -519,12 +522,12 @@ export function buildCodeV3InsightIndex(payload) {
     schemaVersion: Number(payload?.schemaVersion) || 1,
     datasetKey: String(payload?.datasetKey ?? ""),
     defaultLocale: String(payload?.defaultLocale ?? "zh-CN"),
-    byRow,
+    byRowKey,
   };
 }
 
-export function resolveCodeV3Insight(index, rowId, taskId, locale) {
-  const task = index?.byRow?.get(rowId)?.get(taskId);
+export function resolveCodeV3Insight(index, rowKey, taskId, locale) {
+  const task = index?.byRowKey?.get(rowKey)?.get(taskId);
   if (!task) return null;
   const lines =
     task.linesByLocale.get(locale) ?? task.linesByLocale.get(index.defaultLocale) ?? null;
