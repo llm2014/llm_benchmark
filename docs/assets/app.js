@@ -3085,7 +3085,8 @@ function renderTableNote() {
     ["N", "codev3Note.projectN", false],
     ["O", "codev3Note.projectO", false],
     ["P", "codev3Note.projectP", false],
-    ["Q", "codev3Note.projectQ", false]
+    ["Q", "codev3Note.projectQ", false],
+    ["R", "codev3Note.projectR", false],
   ];
   const projectList = projectItems
     .map(

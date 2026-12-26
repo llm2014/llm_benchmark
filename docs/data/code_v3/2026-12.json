@@ -12,6 +12,7 @@
     "O": "Debug(O)",
     "P": "Layout(P)",
     "Q": "Optimization(Q)",
+    "R": "Rebuild(R)",
     "scaffold": "Scaffold",
     "think": "Think"
   },
@@ -28,6 +29,7 @@
         "O": {"minus": 6, "grade": "A", "cost": "$29.23", "duration": 104.9},
         "P": {"minus": 18, "grade": "B", "cost": "$142.89", "duration": 598.1},
         "Q": "Pending",
+        "R": "Pending",
         "scaffold": "Claude Code",
         "think": "1"
       },
@@ -47,6 +49,7 @@
         "O": {"minus": 8, "grade": "B+", "cost": "$7.24", "duration": 17.3},
         "P": {"minus": 12, "grade": "B", "cost": "$4.35", "duration": 21.2},
         "Q": {"grade": "B", "cost": "$4.70", "duration": 10.1},
+        "R": {"minus": 9, "grade": "A", "cost": "$3.44", "duration": 15.7},
         "scaffold": "Codex CLI",
         "think": "1"
       },
@@ -69,6 +72,7 @@
         "O": {"minus": 8, "grade": "B+", "cost": "$5.74", "duration": 18.8},
         "P": {"minus": 30, "grade": "C+", "cost": "$5.77", "duration": 27.2},
         "Q": {"grade": "B+", "cost": "$14.64", "duration": 70.5},
+        "R": "Skip",
         "scaffold": "Codex CLI",
         "think": "1"
       },
@@ -89,6 +93,7 @@
         "O": {"minus": 10, "grade": "B+", "cost": "$3.32", "duration": 17.1},
         "P": {"minus": 32, "grade": "C+", "cost": "$3.30", "duration": 33.7},
         "Q": {"grade": "Perfect", "cost": "$11.69", "duration": 52.2},
+        "R": "Pending",
         "scaffold": "OpenCode CLI",
         "think": "1"
       },
@@ -108,6 +113,7 @@
         "O": "Skip",
         "P": "Skip",
         "Q": "Skip",
+        "R": "Skip",
         "scaffold": "Codex CLI",
         "think": "1"
       }
@@ -124,6 +130,7 @@
         "O": {"minus": 12, "grade": "B", "cost": "$2.31", "duration": 82.8},
         "P": "Skip",
         "Q": "Skip",
+        "R": "Skip",
         "scaffold": "Codex CLI",
         "think": "1"
       }
@@ -140,6 +147,7 @@
         "O": {"minus": 10, "grade": "B+", "cost": "$1.42", "duration": 14.8},
         "P": {"minus": 26, "grade": "C+", "cost": "$1.55", "duration": 16.0},
         "Q": {"grade": "Perfect", "cost": "$2.42", "duration": 25.0},
+        "R": {"minus": 20, "grade": "B", "cost": "$1.98", "duration":25.7},
         "scaffold": "OpenCode CLI",
         "think": "1"
       },
@@ -160,8 +168,9 @@
         "M": {"minus": 9, "grade": "A", "cost": "15.31", "duration": 286.0},
         "N": "Skip",
         "O": {"minus": 10, "grade": "B+", "cost": "5.93", "duration": 71.3},
-        "P": "Skip",
+        "P": {"minus": 28, "grade": "C", "cost": "24.69", "duration": 316},
         "Q": {"grade": "A", "cost": "7.60", "duration": 58.9},
+        "R": {"minus": 34, "grade": "C", "cost": "11.96", "duration": 180},
         "scaffold": "Claude Code",
         "think": "1"
       },
@@ -183,6 +192,7 @@
         "O": {"minus": 13, "grade": "B", "cost": "$3.44", "duration": 8.6},
         "P": {"minus": 36, "grade": "C", "cost": "$1.13", "duration": 14.4},
         "Q": {"grade": "B", "cost": "$2.09", "duration": 32.8},
+        "R": "Skip",
         "scaffold": "OpenCode CLI",
         "think": "1"
       },
@@ -202,6 +212,7 @@
         "O": {"minus": 12, "grade": "C", "cost": "1.49", "duration": 63.8},
         "P": {"minus": 34, "grade": "C", "cost": "9.9", "duration": 38.7},
         "Q": {"grade": "C", "cost": "1.20", "duration": 13.3},
+        "R": {"minus": 32, "grade": "D", "cost": "4.57", "duration": 91.4},
         "scaffold": "DSH",
         "think": "1"
       },
@@ -223,6 +234,7 @@
         "O": {"minus": 22, "grade": "C", "cost": "16.79", "duration": 21.4},
         "P": {"minus": 24, "grade": "C+", "cost": "49.44", "duration": 159.7},
         "Q": {"grade": "C", "cost": "17.97", "duration": 53.1},
+        "R": {"minus": 34, "grade": "C", "cost": "296.49", "duration": 363.1},
         "scaffold": "Claude Code",
         "think": "1"
       },
@@ -246,6 +258,7 @@
         "O": {"minus": 30, "grade": "D", "cost": "10.38", "duration": 115.4},
         "P": {"minus": 34, "grade": "D", "cost": "6.71", "duration": 137.2},
         "Q": {"grade": "C+", "cost": "7.11", "duration": 87.6},
+        "R": "Skip",
         "scaffold": "Kimi Code",
         "think": "1"
       },
@@ -267,6 +280,7 @@
         "O": {"minus": 19, "grade": "D+", "cost": "6.07", "duration": null},
         "P": "Skip",
         "Q": {"grade": "C", "cost": "2.53", "duration": 13.3},
+        "R": "Skip",
         "scaffold": "DSH",
         "think": "1"
       },
@@ -290,6 +304,7 @@
         "O": {"minus": 18, "grade": "C", "cost": "31.23", "duration": 147.4},
         "P": {"minus": 58, "grade": "D", "cost": "25.48", "duration": 644.2},
         "Q": {"grade": "C+", "cost": "25.06", "duration": 124.6},
+        "R": {"minus": 44, "grade": "D", "cost": "6.55", "duration": 29.5},
         "scaffold": "Claude Code",
         "think": "1"
       },
@@ -314,6 +329,7 @@
         "O": {"minus": 22, "grade": "D", "cost": "168.09", "duration": 72.4},
         "P": {"minus": 30, "grade": "C+", "cost": "144.04", "duration": 72.3},
         "Q": {"grade": "C", "cost": "69.62", "duration": 50.4},
+        "R": "Skip",
         "scaffold": "Claude Code",
         "think": "1"
       },
@@ -336,6 +352,7 @@
         "O": {"minus": 26, "grade": "D", "cost": "213.92", "duration": 152.5},
         "P": "Skip",
         "Q": {"grade": "D", "cost": "54.30", "duration": 68.3},
+        "R": "Skip",
         "scaffold": "Kimi Code",
         "think": "1"
       },
@@ -359,6 +376,7 @@
         "O": {"minus": 20, "grade": "C", "cost": "23.96", "duration": 30.7},
         "P": {"minus": 46, "grade": "C", "cost": "5.91", "duration": 27.8},
         "Q": {"grade": "D", "cost": "11.07", "duration": 24.7},
+        "R": "Skip",
         "scaffold": "Claude Code",
         "think": "1"
       },
@@ -378,6 +396,7 @@
         "O": "Skip",
         "P": "Skip",
         "Q": "Skip",
+        "R": "Skip",
         "scaffold": "Grok Build",
         "think": "1"
       },
@@ -398,6 +417,7 @@
         "O": {"minus": 26, "grade": "D", "cost": "1.27", "duration": 20.6},
         "P": "Skip",
         "Q": {"grade": "C", "cost": "2.16", "duration": 38.9},
+        "R": "Skip",
         "scaffold": "Claude Code",
         "think": "1"
       },
@@ -418,6 +438,7 @@
         "O": "Skip",
         "P": "Skip",
         "Q": "Skip",
+        "R": "Skip",
         "scaffold": "Claude Code",
         "think": "1"
       }
@@ -434,6 +455,7 @@
         "O": "Skip",
         "P": "Skip",
         "Q": "Skip",
+        "R": "Skip",
         "scaffold": "Claude Code",
         "think": "1"
       }
@@ -450,6 +472,7 @@
         "O": "Skip",
         "P": "Skip",
         "Q": "Skip",
+        "R": "Skip",
         "scaffold": "Claude Code",
         "think": "1"
       },
@@ -472,6 +495,7 @@
         "O": {"grade": "Failed", "duration": null},
         "P": "Skip",
         "Q": {"grade": "D", "cost": "30.59", "duration": 311.9},
+        "R": "Skip",
         "scaffold": "Claude Code",
         "think": "1"
       },
@@ -493,6 +517,7 @@
         "O": {"minus": 22, "grade": "D", "cost": "$3.56", "duration": 85.9},
         "P": "Skip",
         "Q": {"grade": "D", "cost": "$1.62", "duration": 72.2},
+        "R": "Skip",
         "scaffold": "Claude Code",
         "think": "1"
       },
@@ -515,6 +540,7 @@
         "O": {"minus": 26, "grade": "D", "cost": 22.25, "duration": 60.0},
         "P": "Skip",
         "Q": "Skip",
+        "R": "Skip",
         "scaffold": "Claude Code",
         "think": "1"
       },
@@ -533,6 +559,7 @@
         "O": {"grade": "Failed", "duration": 18.9},
         "P": "Skip",
         "Q": "Skip",
+        "R": "Skip",
         "scaffold": "Claude Code",
         "think": "1"
       },
@@ -554,6 +581,7 @@
         "O": {"minus": 26, "grade": "D", "cost": "$0.15", "duration": 17.7},
         "P": "Skip",
         "Q": "Skip",
+        "R": "Skip",
         "scaffold": "Claude Code",
         "think": "1"
       }
@@ -570,6 +598,7 @@
         "O": {"minus": 26, "grade": "D", "cost": "13.00", "duration": 75.4},
         "P": "Skip",
         "Q": "Skip",
+        "R": "Skip",
         "scaffold": "Claude Code",
         "think": "1"
       },
@@ -591,6 +620,7 @@
         "O": "Skip",
         "P": "Skip",
         "Q": "Skip",
+        "R": "Skip",
         "scaffold": "Claude Code",
         "think": "1"
       },
@@ -611,6 +641,7 @@
         "O": "Skip",
         "P": "Skip",
         "Q": "Skip",
+        "R": "Skip",
         "scaffold": "Claude Code",
         "think": "1"
       },
@@ -631,6 +662,7 @@
         "O": "Skip",
         "P": "Skip",
         "Q": "Skip",
+        "R": "Skip",
         "scaffold": "Claude Code",
         "think": "1"
       }
@@ -647,6 +679,7 @@
         "O": "Skip",
         "P": "Skip",
         "Q": "Skip",
+        "R": "Skip",
         "scaffold": "Claude Code",
         "think": "1"
       }
@@ -663,6 +696,7 @@
         "O": "Skip",
         "P": "Skip",
         "Q": "Skip",
+        "R": "Skip",
         "scaffold": "Claude Code",
         "think": "1"
       }

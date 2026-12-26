@@ -866,6 +866,10 @@ const TRANSLATIONS = {
     "zh-CN": "物理仿真算法加速",
     "en-US": "Physics Simulation Algorithms Acceleration"
   },
+  "codev3Note.projectR":{
+    "zh-CN": "基于照片的空间关系推演",
+    "en-US": "Deducing Spatial Relationships Based on Photographs"
+  },
   "insight.task": {
     "zh-CN": "任务 {{id}}",
     "en-US": "Task {{id}}",
