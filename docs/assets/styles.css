@@ -581,6 +581,67 @@ main {
   cursor: not-allowed;
 }
 
+/* 任务单元格「小字显示」切换：只在 code_v3 且数据里真有 duration 时出现。
+   复用 .codev3-price 那一行小字，不改变列宽、字号或行高。 */
+.metric-control {
+  min-width: auto;
+}
+
+.metric-control[hidden] {
+  display: none;
+}
+
+.metric-control-label {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.metric-toggle {
+  display: inline-flex;
+  align-items: center;
+  height: 38px;
+  padding: 3px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background-color: var(--color-panel);
+}
+
+.metric-toggle button {
+  height: 30px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: calc(var(--radius) - 3px);
+  background: transparent;
+  color: var(--color-muted);
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.metric-toggle button:hover {
+  color: var(--color-accent);
+}
+
+.metric-toggle button.is-active {
+  background-color: var(--color-accent-soft);
+  color: var(--color-accent);
+  font-weight: 600;
+}
+
+.metric-toggle button:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
+}
+
+/* 耗时与成本共用小字槽位，仅字体加以区分，尺寸完全沿用 .codev3-price。 */
+.codev3-duration {
+  font-family: var(--font-family-mono);
+}
+
 /* 导出图片：靠控件行右端、与输入框底边对齐（搜索框右侧的空位） */
 .export-image-button {
   align-self: flex-end;
@@ -2021,7 +2082,7 @@ main {
   overflow: hidden;
 }
 
-.codev3-table .codev3-rank,
+.codev3-table .codev3-minus,
 .codev3-table .codev3-price {
   font-variant-numeric: tabular-nums;
 }
@@ -2076,7 +2137,7 @@ main {
 
 /* 评级与价格现在是「上下两行」的堆叠布局，按整块缩放（而不是分开放大
    评级与价格）才不会让两行互相错位；缩放中心默认在块中心。 */
-.codev3-table .codev3-rank,
+.codev3-table .codev3-minus,
 .codev3-table .codev3-grade,
 .codev3-table .codev3-price {
   transition: color 180ms ease;
@@ -2088,7 +2149,7 @@ main {
     color 180ms ease;
 }
 
-.codev3-table tbody td:hover .codev3-rank,
+.codev3-table tbody td:hover .codev3-minus,
 .codev3-table tbody td:hover .codev3-grade,
 .codev3-table tbody td:hover .codev3-price {
   color: var(--color-text);
@@ -2221,6 +2282,24 @@ main {
   align-items: start;
   gap: 12px;
   margin-bottom: 13px;
+}
+
+/* 弹层不受 100px 任务列约束，成本与耗时可同时给出精确值。 */
+.codev3-insight-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: -3px 0 12px;
+}
+
+.codev3-insight-metric {
+  padding: 3px 8px;
+  border: 1px solid var(--color-insight-border, var(--color-border));
+  border-radius: var(--radius);
+  color: var(--color-muted);
+  font-family: var(--font-family-mono);
+  font-size: 11px;
+  white-space: nowrap;
 }
 
 .codev3-insight-actions {
@@ -2742,7 +2821,7 @@ main {
 /* 评级整体改为居中后，行内不再需要 3ch 占位来对齐等级，
    「4/A+」作为一整串参与居中，否则左侧会多出一段空白把内容推向右边。
    仍保留 inline-block，hover 缩放需要独立盒子。 */
-.codev3-rank {
+.codev3-minus {
   display: inline-block;
 }
 
@@ -2785,6 +2864,18 @@ main {
 /* 堆叠布局下价格独占一行，收紧行高，避免把单元格撑得太高。 */
 .table-container--codev3 tbody td .codev3-price {
   line-height: 1.2;
+}
+
+/* 切换到 duration 视图时，只有 cost 的格子仍要占住第二行，否则整行会
+   从约 48px 缩到约 38px。占位行保留原本的 cost 文本、仅设为不可见，
+   行盒与 cost 视图逐像素相同。移动端卡片是左右排布，不需要占位。 */
+.codev3-price--placeholder {
+  display: none;
+}
+
+.table-container--codev3 tbody td .codev3-price--placeholder {
+  display: block;
+  visibility: hidden;
 }
 
 /* 档位单元格整格底色 */
@@ -3234,6 +3325,11 @@ main {
 }
 
 .chart-section-head-note:empty {
+  display: none;
+}
+
+/* Agentic 单图段插在表格与「评测说明」之间，无数据时整段隐藏。 */
+.chart-section[hidden] {
   display: none;
 }
 

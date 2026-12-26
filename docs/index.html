@@ -138,6 +138,13 @@
             <label for="searchInput" id="searchLabel">搜索</label>
             <input id="searchInput" type="search" placeholder="" aria-label="" disabled />
           </div>
+          <div class="control metric-control" id="metricControl" hidden>
+            <span class="metric-control-label" id="metricLabel"></span>
+            <div class="metric-toggle" id="metricToggle" role="group" aria-label="">
+              <button id="metricCost" type="button" data-metric="cost" aria-pressed="true"></button>
+              <button id="metricDuration" type="button" data-metric="duration" aria-pressed="false"></button>
+            </div>
+          </div>
           <button id="exportImageButton" type="button" class="export-image-button" aria-label="" hidden>
             <svg class="export-image-icon" viewBox="0 0 16 16" aria-hidden="true">
               <path d="M8 2v7.5m0 0 3-3m-3 3-3-3M2.5 12v1.5h11V12" />
@@ -160,6 +167,31 @@
               <div class="placeholder" role="status">请选择数据集开始浏览。</div>
             </div>
           </div>
+          <section class="chart-section chart-section--agentic" id="agenticChartSection" hidden>
+            <header class="chart-section-head">
+              <h2 class="chart-section-heading" id="agenticChartSectionHeading"></h2>
+              <span class="chart-section-head-rule" aria-hidden="true"></span>
+              <span class="chart-section-head-note" id="agenticChartSectionNote"></span>
+            </header>
+            <div class="chart-figures">
+              <figure class="chart-figure" id="agenticChartFigure">
+                <div class="chart-figure-head">
+                  <span class="chart-figure-tag" id="agenticChartTag"></span>
+                  <div class="chart-figure-heading">
+                    <h3 class="chart-figure-title" id="agenticChartTitle"></h3>
+                    <p class="chart-figure-axes" id="agenticChartAxes"></p>
+                  </div>
+                  <div class="chart-figure-side">
+                    <span class="chart-figure-sample" id="agenticChartSample"></span>
+                    <div class="chart-readout" id="agenticChartReadout" aria-live="polite"></div>
+                  </div>
+                </div>
+                <div class="chart-container">
+                  <canvas id="agenticBenchmarkChart"></canvas>
+                </div>
+              </figure>
+            </div>
+          </section>
           <section class="table-note" id="tableNote" hidden></section>
         </section>
 

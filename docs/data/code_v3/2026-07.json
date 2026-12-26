@@ -1,0 +1,343 @@
+{
+  "schemaVersion": 2,
+  "defaultLocale": "zh-CN",
+  "columns": {
+    "model": "Model",
+    "C": "MacOS App(C)",
+    "D": "Flutter(D)",
+    "E": "Web(E)",
+    "F": "Game(F)",
+    "G": "Rust App(G)",
+    "H": "Simple Model(H)",
+    "I": "iOS+Server(I)",
+    "unprompted": "Unprompted",
+    "scaffold": "Scaffold",
+    "think": "Think"
+  },
+  "rows": [
+    {
+      "cells": {
+        "model": "Fable 5 (high)",
+        "C": "Pass",
+        "D": "Pass",
+        "E": "Pass",
+        "F": "Pass",
+        "G": "Pending",
+        "H": {"minus": 2, "grade": "A+"},
+        "I": {"minus": 3, "grade": "A+"},
+        "unprompted": "1",
+        "scaffold": "Claude Code",
+        "think": "1"
+      }
+    },
+    {
+      "cells": {
+        "model": "GPT-5.6 Sol (max)",
+        "C": "Pass",
+        "D": "Pass",
+        "E": "Pass",
+        "F": "Pass",
+        "G": {"minus": 15, "grade": "B+"},
+        "H": {"minus": 4, "grade": "A"},
+        "I": {"minus": 8, "grade": "A"},
+        "unprompted": "1",
+        "scaffold": "Codex App",
+        "think": "1"
+      }
+    },
+    {
+      "cells": {
+        "model": "Opus 5 (max)",
+        "C": "Pass",
+        "D": "Pass",
+        "E": {"minus": 8, "grade": "B+"},
+        "F": "Pass",
+        "G": {"minus": 15, "grade": "B+"},
+        "H": {"minus": 4, "grade": "A"},
+        "I": {"minus": 1, "grade": "A+"},
+        "unprompted": "2",
+        "scaffold": "Claude Code",
+        "think": "1"
+      }
+    },
+    {
+      "cells": {
+        "model": "Kimi-K3 (max)",
+        "C": {"minus": 7, "grade": "A"},
+        "D": "Pass",
+        "E": {"minus": 12, "grade": "B"},
+        "F": {"minus": 15, "grade": "B"},
+        "G": {"minus": 18, "grade": "B"},
+        "H": {"minus": 6, "grade": "A"},
+        "I": {"minus": 5, "grade": "A"},
+        "unprompted": "1",
+        "scaffold": "Claude Code",
+        "think": "1"
+      }
+    },
+    {
+      "cells": {
+        "model": "GPT-5.5 (high)",
+        "C": {"minus": 7, "grade": "A"},
+        "D": {"minus": 6, "grade": "A"},
+        "E": {"minus": 2, "grade": "A+"},
+        "F": {"minus": 12, "grade": "A"},
+        "G": {"minus": 47, "grade": "C"},
+        "H": "Skip",
+        "I": "Skip",
+        "unprompted": "1",
+        "scaffold": "Codex App",
+        "think": "1"
+      }
+    },
+    {
+      "cells": {
+        "model": "Opus 4.8 (high)",
+        "C": "Pass",
+        "D": "Pass",
+        "E": {"minus": 10, "grade": "B+"},
+        "F": {"minus": 7, "grade": "A"},
+        "G": {"minus": 20, "grade": "B"},
+        "H": {"minus": 10, "grade": "B"},
+        "I": "Pending",
+        "unprompted": "2",
+        "scaffold": "Claude Code",
+        "think": "1"
+      }
+    },
+    {
+      "cells": {
+        "model": "Grok 4.5 (high)",
+        "C": {"minus": 12, "grade": "B+"},
+        "D": "Skip",
+        "E": {"minus": 7, "grade": "A"},
+        "F": "Pending",
+        "G": "Pending",
+        "H": {"minus": 16, "grade": "B"},
+        "I": {"minus": 7, "grade": "B+"},
+        "unprompted": "1",
+        "scaffold": "Grok Build",
+        "think": "1"
+      }
+    },
+    {
+      "cells": {
+        "model": "GLM-5.2 (max)",
+        "C": {"minus": 16, "grade": "B"},
+        "D": {"minus": 6, "grade": "A"},
+        "E": {"minus": 8, "grade": "A"},
+        "F": {"minus": 8, "grade": "A"},
+        "G": {"minus": 43, "grade": "C"},
+        "H": {"minus": 14, "grade": "B"},
+        "I": {"minus": 15, "grade": "C+"},
+        "unprompted": "0",
+        "scaffold": "Claude Code",
+        "think": "1"
+      }
+    },
+    {
+      "cells": {
+        "model": "Opus 4.6",
+        "C": {"minus": 9, "grade": "A"},
+        "D": {"minus": 11, "grade": "A"},
+        "E": {"minus": 12, "grade": "B+"},
+        "F": {"minus": 15, "grade": "B"},
+        "G": {"minus": 66, "grade": "C"},
+        "H": "Skip",
+        "I": "Skip",
+        "unprompted": "4",
+        "scaffold": "Claude Code",
+        "think": "0"
+      }
+    },
+    {
+      "cells": {
+        "model": "Sonnet 5 (high)",
+        "C": "Pass",
+        "D": "Pass",
+        "E": {"minus": 18, "grade": "B"},
+        "F": {"minus": 14, "grade": "B+"},
+        "G": "Pending",
+        "H": {"minus": 22, "grade": "C"},
+        "I": {"minus": 16, "grade": "C+"},
+        "unprompted": "1",
+        "scaffold": "Claude Code",
+        "think": "1"
+      }
+    },
+    {
+      "cells": {
+        "model": "Hy3 (high)",
+        "C": {"minus": 11, "grade": "B"},
+        "D": {"minus": 12, "grade": "B"},
+        "E": {"minus": 12, "grade": "B"},
+        "F": {"minus": 13, "grade": "B"},
+        "G": {"grade": "Failed", "duration": null},
+        "H": {"minus": 10, "grade": "B"},
+        "I": {"minus": 20, "grade": "C+"},
+        "unprompted": "0",
+        "scaffold": "Claude Code",
+        "think": "1"
+      },
+      "insights": {
+        "G": {"zh-CN": ["# 5/9"], "en-US": ["# 5/9"]}
+      }
+    },
+    {
+      "cells": {
+        "model": "Gemini 3.5 Flash (high)",
+        "C": {"minus": 21, "grade": "C"},
+        "D": {"minus": 15, "grade": "B"},
+        "E": {"minus": 20, "grade": "C"},
+        "F": {"minus": 17, "grade": "B"},
+        "G": "Skip",
+        "H": "Skip",
+        "I": "Pending",
+        "unprompted": "3",
+        "scaffold": "Gemini CLI",
+        "think": "1"
+      }
+    },
+    {
+      "cells": {
+        "model": "DeepSeek V4 Pro (max)",
+        "C": {"minus": 16, "grade": "C"},
+        "D": {"minus": 8, "grade": "B"},
+        "E": {"minus": 21, "grade": "C"},
+        "F": {"minus": 36, "grade": "C"},
+        "G": {"grade": "Failed", "duration": null},
+        "H": {"minus": 31, "grade": "C"},
+        "I": {"minus": 28, "grade": "C"},
+        "unprompted": "0",
+        "scaffold": "Claude Code",
+        "think": "1"
+      },
+      "insights": {
+        "G": {"zh-CN": ["# 0/9"], "en-US": ["# 0/9"]}
+      }
+    },
+    {
+      "cells": {
+        "model": "Qwen3.7-Max",
+        "C": {"grade": "Failed", "duration": null},
+        "D": {"minus": 14, "grade": "B"},
+        "E": {"minus": 17, "grade": "C+"},
+        "F": {"minus": 46, "grade": "D"},
+        "G": "Skip",
+        "H": {"minus": 26, "grade": "C"},
+        "I": "Pending",
+        "unprompted": "0",
+        "scaffold": "Claude Code",
+        "think": "1"
+      },
+      "insights": {
+        "C": {"zh-CN": ["# 2/12"], "en-US": ["# 2/12"]}
+      }
+    },
+    {
+      "cells": {
+        "model": "Kimi-K2.7-Code",
+        "C": {"minus": 30, "grade": "C"},
+        "D": {"minus": 18, "grade": "C"},
+        "E": {"minus": 26, "grade": "C"},
+        "F": {"minus": 55, "grade": "D"},
+        "G": "Skip",
+        "H": {"minus": 30, "grade": "C"},
+        "I": "Pending",
+        "unprompted": "0",
+        "scaffold": "Kimi Code",
+        "think": "1"
+      }
+    },
+    {
+      "cells": {
+        "model": "DeepSeek V4 Flash (max)",
+        "C": {"grade": "Failed", "duration": null},
+        "D": {"minus": 19, "grade": "C"},
+        "E": {"minus": 32, "grade": "C"},
+        "F": {"minus": 48, "grade": "D"},
+        "G": "Skip",
+        "H": "Skip",
+        "I": "Pending",
+        "unprompted": "0",
+        "scaffold": "Claude Code",
+        "think": "1"
+      },
+      "insights": {
+        "C": {"zh-CN": ["# 5/12"], "en-US": ["# 5/12"]}
+      }
+    },
+    {
+      "cells": {
+        "model": "MiniMax-M3",
+        "C": "Skip",
+        "D": {"minus": 19, "grade": "C+"},
+        "E": {"minus": 51, "grade": "D+"},
+        "F": "Skip",
+        "G": "Skip",
+        "H": "Skip",
+        "I": "Skip",
+        "unprompted": "1",
+        "scaffold": "Claude Code",
+        "think": "1"
+      }
+    },
+    {
+      "cells": {
+        "model": "Qwen3.6-Plus (Think)",
+        "C": {"grade": "Failed", "duration": null},
+        "D": {"minus": 16, "grade": "C"},
+        "E": {"minus": 43, "grade": "D+"},
+        "F": {"grade": "Failed", "duration": null},
+        "G": {"grade": "Failed", "duration": null},
+        "H": "Skip",
+        "I": "Skip",
+        "unprompted": "0",
+        "scaffold": "Claude Code",
+        "think": "1"
+      },
+      "insights": {
+        "C": {"zh-CN": ["# 5/12"], "en-US": ["# 5/12"]},
+        "F": {"zh-CN": ["# 3/9"], "en-US": ["# 3/9"]},
+        "G": {"zh-CN": ["# 0/9"], "en-US": ["# 0/9"]}
+      }
+    },
+    {
+      "cells": {
+        "model": "Seed-2.0-Code (high)",
+        "C": {"grade": "Failed", "duration": null},
+        "D": {"minus": 40, "grade": "C"},
+        "E": {"minus": 39, "grade": "C"},
+        "F": {"grade": "Failed", "duration": null},
+        "G": "Skip",
+        "H": "Skip",
+        "I": "Skip",
+        "unprompted": "1",
+        "scaffold": "TRAE",
+        "think": "1"
+      },
+      "insights": {
+        "C": {"zh-CN": ["# 7/12"], "en-US": ["# 7/12"]},
+        "F": {"zh-CN": ["# 3/9"], "en-US": ["# 3/9"]}
+      }
+    },
+    {
+      "cells": {
+        "model": "MiMo-V2.5-Pro",
+        "C": "Skip",
+        "D": {"grade": "Failed", "duration": null},
+        "E": {"minus": 42, "grade": "C"},
+        "F": "Skip",
+        "G": "Skip",
+        "H": "Skip",
+        "I": "Skip",
+        "unprompted": "0",
+        "scaffold": "Claude Code",
+        "think": "1"
+      },
+      "insights": {
+        "D": {"zh-CN": ["# 6/9"], "en-US": ["# 6/9"]}
+      }
+    }
+  ]
+}

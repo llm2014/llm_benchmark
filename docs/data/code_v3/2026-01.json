@@ -1,0 +1,316 @@
+{
+  "schemaVersion": 2,
+  "defaultLocale": "zh-CN",
+  "columns": {
+    "model": "Model",
+    "C": "MacOS App(C)",
+    "D": "Flutter(D)",
+    "E": "Web(E)",
+    "F": "Game(F)",
+    "unprompted": "Unprompted",
+    "scaffold": "Scaffold",
+    "think": "Think"
+  },
+  "rows": [
+    {
+      "cells": {
+        "model": "GPT-5.5 (high)",
+        "C": {"minus": 7, "grade": "A"},
+        "D": {"minus": 6, "grade": "A"},
+        "E": {"minus": 2, "grade": "A"},
+        "F": {"minus": 10, "grade": "A"},
+        "unprompted": "1",
+        "scaffold": "Codex App",
+        "think": "1"
+      }
+    },
+    {
+      "cells": {
+        "model": "Opus 4.6",
+        "C": {"minus": 9, "grade": "A"},
+        "D": "Skip",
+        "E": {"minus": 8, "grade": "B+"},
+        "F": {"minus": 11, "grade": "B"},
+        "unprompted": "3",
+        "scaffold": "Claude Code",
+        "think": "0"
+      }
+    },
+    {
+      "cells": {
+        "model": "GPT-5.3-Codex (high)",
+        "C": {"minus": 8, "grade": "A"},
+        "D": {"minus": 7, "grade": "B+"},
+        "E": {"minus": 9, "grade": "B"},
+        "F": {"minus": 13, "grade": "B"},
+        "unprompted": "0",
+        "scaffold": "Codex App",
+        "think": "1"
+      }
+    },
+    {
+      "cells": {
+        "model": "GPT-5.4 (high)",
+        "C": {"minus": 9, "grade": "A"},
+        "D": {"minus": 7, "grade": "A"},
+        "E": {"minus": 8, "grade": "B"},
+        "F": {"minus": 14, "grade": "B"},
+        "unprompted": "2",
+        "scaffold": "Codex CLI",
+        "think": "1"
+      }
+    },
+    {
+      "cells": {
+        "model": "GPT-5.2-Codex (high)",
+        "C": {"minus": 7, "grade": "A"},
+        "D": {"minus": 9, "grade": "B+"},
+        "E": {"minus": 10, "grade": "C+"},
+        "F": "Skip",
+        "unprompted": "0",
+        "scaffold": "Codex CLI",
+        "think": "1"
+      }
+    },
+    {
+      "cells": {
+        "model": "Opus 4.5",
+        "C": {"minus": 8, "grade": "B"},
+        "D": {"minus": 13, "grade": "B"},
+        "E": {"minus": 13, "grade": "B"},
+        "F": "Skip",
+        "unprompted": "4",
+        "scaffold": "Claude Code",
+        "think": "0"
+      }
+    },
+    {
+      "cells": {
+        "model": "Sonnet 4.6",
+        "C": "Skip",
+        "D": "Skip",
+        "E": "Skip",
+        "F": {"minus": 18, "grade": "C+"},
+        "unprompted": "1",
+        "scaffold": "Claude Code",
+        "think": "1"
+      }
+    },
+    {
+      "cells": {
+        "model": "DeepSeek V4 Pro (max)",
+        "C": {"minus": 16, "grade": "C"},
+        "D": {"minus": 8, "grade": "B"},
+        "E": {"minus": 17, "grade": "C"},
+        "F": {"minus": 30, "grade": "C"},
+        "unprompted": "0",
+        "scaffold": "Claude Code",
+        "think": "1"
+      }
+    },
+    {
+      "cells": {
+        "model": "GLM-5.1",
+        "C": {"minus": 19, "grade": "C+"},
+        "D": {"minus": 13, "grade": "B"},
+        "E": {"minus": 15, "grade": "B"},
+        "F": {"minus": 41, "grade": "D"},
+        "unprompted": "3",
+        "scaffold": "Claude Code",
+        "think": "1"
+      }
+    },
+    {
+      "cells": {
+        "model": "DeepSeek V4 Pro (high)",
+        "C": {"minus": 33, "grade": "C"},
+        "D": {"minus": 12, "grade": "C"},
+        "E": {"minus": 30, "grade": "D"},
+        "F": {"minus": 32, "grade": "D"},
+        "unprompted": "1",
+        "scaffold": "Claude Code",
+        "think": "1"
+      }
+    },
+    {
+      "cells": {
+        "model": "Sonnet 4.5",
+        "C": {"minus": 13, "grade": "B"},
+        "D": {"minus": 20, "grade": "D+"},
+        "E": {"minus": 30, "grade": "C"},
+        "F": "Skip",
+        "unprompted": "0",
+        "scaffold": "Claude Code",
+        "think": "1"
+      }
+    },
+    {
+      "cells": {
+        "model": "DeepSeek V4 Flash (max)",
+        "C": {"grade": "Failed", "duration": null},
+        "D": {"minus": 15, "grade": "C"},
+        "E": {"minus": 27, "grade": "C"},
+        "F": {"minus": 38, "grade": "D"},
+        "unprompted": "0",
+        "scaffold": "Claude Code",
+        "think": "1"
+      },
+      "insights": {
+        "C": {"zh-CN": ["# 5/12"], "en-US": ["# 5/12"]}
+      }
+    },
+    {
+      "cells": {
+        "model": "K2.6-code-preview",
+        "C": {"grade": "Failed", "duration": null},
+        "D": {"minus": 16, "grade": "C"},
+        "E": {"minus": 17, "grade": "D+"},
+        "F": "Skip",
+        "unprompted": "0",
+        "scaffold": "Kimi Code",
+        "think": "1"
+      },
+      "insights": {
+        "C": {"zh-CN": ["# 5/12"], "en-US": ["# 5/12"]}
+      }
+    },
+    {
+      "cells": {
+        "model": "Qwen3.6-Plus",
+        "C": {"grade": "Failed", "duration": null},
+        "D": {"minus": 13, "grade": "C"},
+        "E": {"minus": 29, "grade": "D+"},
+        "F": {"grade": "Failed", "duration": null},
+        "unprompted": "0",
+        "scaffold": "Claude Code",
+        "think": "1"
+      },
+      "insights": {
+        "C": {"zh-CN": ["# 5/12"], "en-US": ["# 5/12"]},
+        "F": {"zh-CN": ["# 3/9"], "en-US": ["# 3/9"]}
+      }
+    },
+    {
+      "cells": {
+        "model": "GLM-5",
+        "C": {"grade": "Failed", "duration": null},
+        "D": {"minus": 36, "grade": "C"},
+        "E": {"minus": 25, "grade": "C"},
+        "F": "Skip",
+        "unprompted": "0",
+        "scaffold": "OpenCode",
+        "think": "1"
+      },
+      "insights": {
+        "C": {"zh-CN": ["# 7/12"], "en-US": ["# 7/12"]}
+      }
+    },
+    {
+      "cells": {
+        "model": "Seed-2.0-Code (high)",
+        "C": {"grade": "Failed", "duration": null},
+        "D": {"minus": 35, "grade": "C"},
+        "E": {"minus": 30, "grade": "C"},
+        "F": {"grade": "Failed", "duration": null},
+        "unprompted": "1",
+        "scaffold": "Trae",
+        "think": "1"
+      },
+      "insights": {
+        "C": {"zh-CN": ["# 7/12"], "en-US": ["# 7/12"]},
+        "F": {"zh-CN": ["# 3/9"], "en-US": ["# 3/9"]}
+      }
+    },
+    {
+      "cells": {
+        "model": "MiniMax-M2.5",
+        "C": {"grade": "Failed", "duration": null},
+        "D": {"minus": 25, "grade": "D+"},
+        "E": {"minus": 41, "grade": "D"},
+        "F": {"grade": "Failed", "duration": null},
+        "unprompted": "0",
+        "scaffold": "Claude Code",
+        "think": "1"
+      },
+      "insights": {
+        "C": {"zh-CN": ["# 7/12"], "en-US": ["# 7/12"]},
+        "F": {"zh-CN": ["# 2/9"], "en-US": ["# 2/9"]}
+      }
+    },
+    {
+      "cells": {
+        "model": "Kimi-K2.5 (Think)",
+        "C": {"grade": "Failed", "duration": null},
+        "D": {"minus": 37, "grade": "D"},
+        "E": {"minus": 32, "grade": "D"},
+        "F": {"grade": "Failed", "duration": null},
+        "unprompted": "0",
+        "scaffold": "OpenCode",
+        "think": "1"
+      },
+      "insights": {
+        "C": {"zh-CN": ["# 2/12"], "en-US": ["# 2/12"]},
+        "F": {"zh-CN": ["# 2/9"], "en-US": ["# 2/9"]}
+      }
+    },
+    {
+      "cells": {
+        "model": "MiniMax-M2.1",
+        "C": {"grade": "Failed", "duration": null},
+        "D": {"minus": 26, "grade": "C"},
+        "E": {"minus": 44, "grade": "D"},
+        "F": "Skip",
+        "unprompted": "1",
+        "scaffold": "Claude Code",
+        "think": "1"
+      },
+      "insights": {
+        "C": {"zh-CN": ["# 2/12"], "en-US": ["# 2/12"]}
+      }
+    },
+    {
+      "cells": {
+        "model": "MiMo-V2.5-Pro",
+        "C": "Skip",
+        "D": {"grade": "Failed", "duration": null},
+        "E": {"minus": 35, "grade": "C"},
+        "F": "Skip",
+        "unprompted": "0",
+        "scaffold": "Claude Code",
+        "think": "1"
+      },
+      "insights": {
+        "D": {"zh-CN": ["# 6/9"], "en-US": ["# 6/9"]}
+      }
+    },
+    {
+      "cells": {
+        "model": "MiMo-V2-Pro",
+        "C": "Skip",
+        "D": "Skip",
+        "E": {"minus": 47, "grade": "D"},
+        "F": "Skip",
+        "unprompted": "0",
+        "scaffold": "OpenCode",
+        "think": "1"
+      }
+    },
+    {
+      "cells": {
+        "model": "GLM-4.7",
+        "C": {"grade": "Failed", "duration": null},
+        "D": {"grade": "Failed", "duration": null},
+        "E": {"grade": "Failed", "duration": null},
+        "F": "Skip",
+        "unprompted": "0",
+        "scaffold": "Claude Code",
+        "think": "1"
+      },
+      "insights": {
+        "C": {"zh-CN": ["# 2/12"], "en-US": ["# 2/12"]},
+        "D": {"zh-CN": ["# 3/9"], "en-US": ["# 3/9"]},
+        "E": {"zh-CN": ["# 5/11"], "en-US": ["# 5/11"]}
+      }
+    }
+  ]
+}

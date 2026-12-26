@@ -1,8 +1,11 @@
 import { t } from "./i18n.js?v=20261221-share-tab-3";
 import {
   CATEGORY_CHART_CONFIG,
+  CODE_V3_GRADE_LADDER,
   TRENDS_SUPPORTED,
   buildModelTierGroups,
+  buildAgenticMinusProfile,
+  createAgenticGradeWeighter,
   convertCurrency,
   formatCurrencyAmount,
   getLocaleCurrency,
@@ -15,6 +18,45 @@ const MODEL_LOGO_POINT_SIZE = 17;
 // Each metric owns its own canvas/figure; renderChart walks them in this order.
 const CHART_METRICS = ["cost", "time", "token"];
 const FIGURE_ORDER = ["cost", "time", "token", "radar"];
+const AGENTIC_CHART_KEY = "agentic";
+// y-axis tick labels: the numeric ladder is a rank of tiers, so show tier names.
+const AGENTIC_LADDER_LABELS = new Map(
+  [...CODE_V3_GRADE_LADDER].map(([label, value]) => [value, label])
+);
+const AGENTIC_LADDER_ENTRIES = [...CODE_V3_GRADE_LADDER].sort((a, b) => a[1] - b[1]);
+// The y axis is piecewise-linear: B (5) is the divider, Perfect→B takes 2/3
+// of the plot height and B→Failed is squeezed into the remaining 1/3. Chart.js
+// only sees a 0..1 "display coordinate"; labels and the divider map back.
+const AGENTIC_Y_SPLIT = CODE_V3_GRADE_LADDER.get("B");
+const AGENTIC_UPPER_FRACTION = 2 / 3;
+const AGENTIC_Y_MAX = 10;
+
+function toAgenticDisplayY(grade) {
+  const lower = 1 - AGENTIC_UPPER_FRACTION;
+  if (grade <= AGENTIC_Y_SPLIT) return (grade / AGENTIC_Y_SPLIT) * lower;
+  return lower +
+    ((grade - AGENTIC_Y_SPLIT) / (AGENTIC_Y_MAX - AGENTIC_Y_SPLIT)) * AGENTIC_UPPER_FRACTION;
+}
+
+function fromAgenticDisplayY(display) {
+  const lower = 1 - AGENTIC_UPPER_FRACTION;
+  return display <= lower
+    ? (display / lower) * AGENTIC_Y_SPLIT
+    : AGENTIC_Y_SPLIT + ((display - lower) / AGENTIC_UPPER_FRACTION) * (AGENTIC_Y_MAX - AGENTIC_Y_SPLIT);
+}
+
+function nearestAgenticLadderLabel(value) {
+  let best = null;
+  let distance = Infinity;
+  AGENTIC_LADDER_ENTRIES.forEach(([label, score]) => {
+    const delta = Math.abs(score - value);
+    if (delta < distance) {
+      distance = delta;
+      best = label;
+    }
+  });
+  return best ?? "—";
+}
 
 // Radar axes. Scores are better when high, the other three when low.
 // Header variants cover logic and vision datasets of different months.
@@ -538,6 +580,13 @@ export function createCharts({
     });
   });
 
+  const agenticFigure = elements.agenticChart;
+  if (agenticFigure?.canvas && agenticFigure?.readout) {
+    agenticFigure.canvas.addEventListener("mouseleave", () => {
+      agenticFigure.readout.textContent = "";
+    });
+  }
+
   // Selection changes are applied incrementally: no list rebuild, no chart
   // teardown. A newly checked model fades/grows in; removing one is instant.
   const radarPickerList = elements.chartFigures?.radar?.pickerList;
@@ -835,6 +884,13 @@ export function createCharts({
       !!CATEGORY_CHART_CONFIG[state.currentCategory] &&
       state.filteredRows.length > 0;
     elements.chartSection.style.display = show ? "block" : "none";
+    if (elements.agenticChart?.section) {
+      const showAgentic =
+        state.view === "board" &&
+        state.currentCategory === "code_v3" &&
+        state.filteredRows.length > 0;
+      elements.agenticChart.section.hidden = !showAgentic;
+    }
   }
 
   function renderChart() {
@@ -895,6 +951,8 @@ export function createCharts({
         ? t("chart.section.count", { n: visibleMetrics.length })
         : "";
     }
+
+    renderAgenticChart();
   }
 
   function renderMetricChart({ metric: yAxisType, config, figure }) {
@@ -1146,6 +1204,222 @@ export function createCharts({
     });
     instance.$modelTierGroups = tierGroups;
     chartInstances.set(yAxisType, instance);
+  }
+
+  /** Agentic (code_v3) single figure: average duration vs average grade ladder.
+   *  Duration lives in the typed `cellMetrics` side channel, not the string
+   *  matrix; grades are read back from the display strings with the ladder,
+   *  with `minus` applied as a within-tier weight (see benchmark-domain.js).
+   *  Like the logic figures: fast is left, strong is up, top-left is green. */
+  function renderAgenticChart() {
+    const figure = elements.agenticChart;
+    if (!figure?.section || !figure.canvas) return;
+
+    const canRender =
+      state.view === "board" &&
+      state.currentCategory === "code_v3" &&
+      state.filteredRows.length > 0;
+    const modelIndex = findModelColumnIndex(state.headers);
+    // Profile from ALL rows of the loaded dataset, not the filtered subset, so
+    // searching or filtering never redefines what a "typical deduction" is.
+    const weighGrade = createAgenticGradeWeighter(
+      buildAgenticMinusProfile(state.rows.flatMap((row) => row.cells))
+    );
+    const points = canRender && modelIndex >= 0
+      ? state.filteredRows
+          .map((row) => {
+            const grades = [];
+            const durations = [];
+            row.cells.forEach((value, columnIndex) => {
+              const grade = weighGrade(value);
+              if (grade !== null) grades.push(grade);
+              const duration = state.cellMetrics?.[row.sourceIndex]?.[columnIndex]?.duration;
+              if (Number.isFinite(duration)) durations.push(duration);
+            });
+            if (!grades.length || !durations.length) return null;
+            const modelName = String(row.cells[modelIndex] || "Unknown");
+            const averageGrade = grades.reduce((sum, value) => sum + value, 0) / grades.length;
+            return {
+              x: durations.reduce((sum, value) => sum + value, 0) / durations.length,
+              y: toAgenticDisplayY(averageGrade),
+              grade: averageGrade,
+              label: modelName,
+              isThink: row.isThink,
+              logoImage: getModelLogoImage(modelName),
+            };
+          })
+          .filter(Boolean)
+      : [];
+
+    if (!canRender || !points.length) {
+      hideFigure(AGENTIC_CHART_KEY, figure);
+      figure.section.hidden = true;
+      return;
+    }
+
+    figure.section.hidden = false;
+    figure.figure.style.display = "";
+    const xLabel = t("agenticChart.axis.duration");
+    const yLabel = t("agenticChart.axis.grade");
+    if (figure.heading) figure.heading.textContent = t("agenticChart.section.title");
+    if (figure.note) figure.note.textContent = t("agenticChart.section.note");
+    if (figure.tag) figure.tag.textContent = t("chart.figure.number", { n: 1 });
+    if (figure.title) figure.title.textContent = t("agenticChart.figure.title");
+    if (figure.axes) figure.axes.textContent = t("chart.figure.axes", { x: xLabel, y: yLabel });
+    if (figure.sample) figure.sample.textContent = t("chart.figure.sample", { n: points.length });
+    if (figure.readout) figure.readout.textContent = "";
+
+    const tierGroups = buildModelTierGroups(points.map((point) => point.label)).byIndex;
+    // Same rule as the logic cost/latency figures: a wide, strictly positive
+    // spread gets a logarithmic axis. On a linear axis the median divider ends
+    // up near the fast (left) edge; on a log axis it lands in the middle.
+    const durationValues = points.map((point) => point.x);
+    const minDuration = Math.min(...durationValues);
+    const maxDuration = Math.max(...durationValues);
+    const useLogX = minDuration > 0 && maxDuration / minDuration >= 15;
+    const chartTextColor = getCssVariable("--color-text", "#212428");
+    const chartGridColor = getCssVariable("--color-border", "#e3e1d9");
+    const chartThinkBg = getCssVariable("--color-chart-think-bg", "rgba(158, 59, 50, 0.62)");
+    const chartThinkBorder = getCssVariable("--color-chart-think-border", "rgba(158, 59, 50, 1)");
+    const chartDefaultBg = getCssVariable("--color-chart-default-bg", "rgba(31, 78, 121, 0.58)");
+    const chartDefaultBorder = getCssVariable("--color-chart-default-border", "rgba(31, 78, 121, 1)");
+
+    const setReadout = (lines) => {
+      if (figure.readout) figure.readout.textContent = lines ? lines.join(" · ") : "";
+    };
+
+    destroyChart(AGENTIC_CHART_KEY);
+    const instance = new Chart(figure.canvas.getContext("2d"), {
+      type: "scatter",
+      data: {
+        datasets: [
+          {
+            label: t("chart.dataset.performance"),
+            data: points,
+            backgroundColor: (context) => {
+              const point = context.raw;
+              if (point?.logoImage) return "rgba(0, 0, 0, 0)";
+              return point && point.isThink ? chartThinkBg : chartDefaultBg;
+            },
+            borderColor: (context) => {
+              const point = context.raw;
+              if (point?.logoImage) return "rgba(0, 0, 0, 0)";
+              return point && point.isThink ? chartThinkBorder : chartDefaultBorder;
+            },
+            borderWidth: 1.5,
+            pointRadius: (context) => (context.raw?.logoImage ? MODEL_LOGO_POINT_SIZE / 2 : 5),
+            pointHoverRadius: (context) =>
+              context.raw?.logoImage ? MODEL_LOGO_POINT_SIZE / 2 + 2 : 7,
+            pointHitRadius: 4,
+          },
+        ],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        onHover: (event, activeElements) => {
+          const hovered = activeElements?.[0];
+          const point = hovered ? points[hovered.index] : null;
+          setReadout(
+            point
+              ? [
+                  `${t("chart.tooltip.model")}: ${point.label}`,
+                  `${t("agenticChart.tooltip.duration")}: ${point.x.toFixed(1)} min`,
+                  `${t("agenticChart.tooltip.grade")}: ${nearestAgenticLadderLabel(point.grade)}`,
+                ]
+              : null
+          );
+        },
+        plugins: {
+          legend: { display: false },
+          tooltip: { enabled: false },
+          hoverFocus: { display: true, dimAlpha: 0.6 },
+          modelTierLinks: {
+            display: true,
+            lineColor: getCssVariable("--color-chart-tier-link", "rgba(194, 104, 14, 0.95)"),
+            lineOutline: getCssVariable(
+              "--color-chart-tier-link-outline",
+              "rgba(255, 255, 255, 0.9)"
+            ),
+          },
+          // Same quadrant plugin and same green as the logic figures: fast is
+          // left, strong is up, so the top-left quadrant is "fast & strong".
+          quadrants: {
+            medianX: median(points.map((point) => point.x)),
+            // Fixed at B rather than the median: B is the intended divider.
+            medianY: toAgenticDisplayY(AGENTIC_Y_SPLIT),
+            sweetBg: getCssVariable("--color-chart-quadrant-sweet", "rgba(58, 107, 79, 0.05)"),
+            secondBg: getCssVariable("--color-chart-quadrant-second", "rgba(34, 197, 94, 0.14)"),
+            lineColor: getCssVariable("--color-chart-median-line", "rgba(111, 108, 101, 0.75)"),
+            labelColor: getCssVariable("--color-chart-quadrant-label", "rgba(111, 108, 101, 0.9)"),
+            labels: {
+              tr: t("agenticChart.quad.tr"),
+              br: t("agenticChart.quad.br"),
+              tl: t("agenticChart.quad.tl"),
+              bl: t("agenticChart.quad.bl"),
+            },
+          },
+          pointLabels: {
+            display: true,
+            fontSize: 11,
+            thinkColor: chartThinkBorder,
+            defaultColor: chartDefaultBorder,
+          },
+          modelLogoPoints: { display: true, size: MODEL_LOGO_POINT_SIZE },
+        },
+        scales: {
+          x: {
+            type: useLogX ? "logarithmic" : "linear",
+            title: {
+              display: true,
+              text: xLabel,
+              color: chartTextColor,
+              font: { size: 13, weight: "600" },
+            },
+            grid: { color: chartGridColor },
+            ticks: {
+              color: chartTextColor,
+              font: { size: 11 },
+              // Log axes already produce readable magnitude ticks; only round
+              // the evenly spaced ticks on a linear fallback.
+              callback: useLogX ? undefined : (value) => `${Math.round(Number(value))}`,
+            },
+          },
+          y: {
+            type: "linear",
+            min: 0,
+            max: 1,
+            afterBuildTicks: (scale) => {
+              scale.ticks = AGENTIC_LADDER_ENTRIES.map(([, value]) => ({
+                value: toAgenticDisplayY(value),
+              }));
+            },
+            title: {
+              display: true,
+              text: yLabel,
+              color: chartTextColor,
+              font: { size: 13, weight: "600" },
+            },
+            grid: { color: chartGridColor },
+            ticks: {
+              color: chartTextColor,
+              font: { size: 11 },
+              callback: (value) =>
+                AGENTIC_LADDER_LABELS.get(Math.round(fromAgenticDisplayY(Number(value)))) ?? "",
+            },
+          },
+        },
+      },
+      plugins: [
+        quadrantPlugin,
+        hoverFocusPlugin,
+        modelTierLinksPlugin,
+        modelLogoPointsPlugin,
+        pointLabelsPlugin,
+      ],
+    });
+    instance.$modelTierGroups = tierGroups;
+    chartInstances.set(AGENTIC_CHART_KEY, instance);
   }
 
   function formatRadarRaw(dimensionKey, raw) {

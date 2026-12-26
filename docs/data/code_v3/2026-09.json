@@ -1,0 +1,390 @@
+{
+  "schemaVersion": 2,
+  "defaultLocale": "zh-CN",
+  "columns": {
+    "model": "Model",
+    "H": "Simple Model(H)",
+    "I": "iOS+Server(I)",
+    "J": "Animation(J)",
+    "K": "Data Process(K)",
+    "L": "Metal(L)",
+    "M": "Science(M)",
+    "unprompted": "Unprompted",
+    "scaffold": "Scaffold",
+    "think": "Think"
+  },
+  "rows": [
+    {
+      "cells": {
+        "model": "Opus 5.5 (max)",
+        "H": "Pass",
+        "I": "Pass",
+        "J": {"minus": 4, "grade": "A+", "cost": "341.72", "duration": 1013.2},
+        "K": {"grade": "Perfect", "cost": "211.83"},
+        "L": {"minus": 6, "grade": "A", "cost": "290.08", "duration": 403.5},
+        "M": {"minus": 2, "grade": "A+", "cost": "1365.55", "duration": 156.3},
+        "unprompted": "5",
+        "scaffold": "Claude Code",
+        "think": "1"
+      },
+      "insights": {
+        "M": {"zh-CN": ["+ 影视级的画面表现", "+ 详细考证，丰富的表现形式", "+ 完美遵循原始要求的各项细节"], "en-US": ["+ Cinematic-level visual presentation", "+ Detailed research and rich expressive forms", "+ Perfect adherence to every detail of the original prompt"]}
+      }
+    },
+    {
+      "cells": {
+        "model": "GPT-6 Astra (max)",
+        "H": {"minus": 5, "grade": "A+", "cost": "41.53"},
+        "I": {"minus": 3, "grade": "A+", "cost": "64.74"},
+        "J": {"minus": 4, "grade": "A+", "cost": "75.84", "duration": 90.2},
+        "K": {"minus": 5, "grade": "A", "cost": "61.32"},
+        "L": {"minus": 8, "grade": "B+", "cost": "114.59"},
+        "M": {"minus": 10, "grade": "A", "cost": "91.22", "duration": 188.6},
+        "unprompted": "4",
+        "scaffold": "Codex CLI",
+        "think": "1"
+      },
+      "insights": {
+        "L": {"zh-CN": ["+ 性能完全满足要求", "- 复杂组合场景考虑不周"], "en-US": ["+ Performance fully meets requirements", "- Insufficient consideration of complex combination scenarios"]},
+        "M": {"zh-CN": ["+ 超越一般科普书籍的呈现效果", "+ 生产级的产物"], "en-US": ["+ Presentation quality surpassing that of typical popular science books", "+ Production-ready product"]}
+      }
+    },
+    {
+      "cells": {
+        "model": "Fable 5 (high)",
+        "H": {"minus": 2, "grade": "A+", "cost": "90.52"},
+        "I": {"minus": 3, "grade": "A+", "cost": "103.95"},
+        "J": {"minus": 7, "grade": "A", "cost": "59.02"},
+        "K": "Skip",
+        "L": "Skip",
+        "M": "Skip",
+        "unprompted": "1",
+        "scaffold": "Claude Code",
+        "think": "1"
+      }
+    },
+    {
+      "cells": {
+        "model": "Opus 5 (max)",
+        "H": {"minus": 4, "grade": "A", "cost": "123.94"},
+        "I": {"minus": 1, "grade": "A+", "cost": "122.57"},
+        "J": {"minus": 12, "grade": "B+", "cost": "573.18"},
+        "K": {"minus": 16, "grade": "D", "cost": "304.84"},
+        "L": {"minus": 18, "grade": "C", "cost": "233.48"},
+        "M": {"minus": 15, "grade": "B", "cost": "990.08"},
+        "unprompted": "4",
+        "scaffold": "Claude Code",
+        "think": "1"
+      },
+      "insights": {
+        "L": {"zh-CN": ["+ 主动发挥做了功能丰富的 UI"], "en-US": ["+ Proactively implemented a feature-rich UI"]},
+        "M": {"zh-CN": ["+ 效果表达准确", "- 交互细节考虑不周"], "en-US": ["+ The effect is accurately expressed", "- The interaction details are not well considered."]}
+      }
+    },
+    {
+      "cells": {
+        "model": "GPT-6 Sol (max)",
+        "H": "Pass",
+        "I": "Pass",
+        "J": {"minus": 16, "grade": "B", "cost": "27.74"},
+        "K": {"minus": 12, "grade": "C", "cost": "90.31"},
+        "L": "Skip",
+        "M": {"minus": 14, "grade": "B", "cost": "42.82"},
+        "unprompted": "1",
+        "scaffold": "Codex CLI",
+        "think": "1"
+      },
+      "insights": {
+        "K": {"zh-CN": ["- 多处不同源性能问题，闪退等"], "en-US": ["- Multiple performance issues from different sources, including crashes, etc"]},
+        "M": {"zh-CN": ["+ UI 部分精致，丰富", "- 科学内容粗糙"], "en-US": ["+ The UI part is polished", "- The scientific content is rough"]}
+      }
+    },
+    {
+      "cells": {
+        "model": "GPT-5.6 Sol (max)",
+        "H": {"minus": 4, "grade": "A", "cost": "49.32"},
+        "I": {"minus": 8, "grade": "A", "cost": "20.08"},
+        "J": {"minus": 23, "grade": "B", "cost": "75.54"},
+        "K": {"minus": 8, "grade": "B", "cost": "607.30"},
+        "L": {"minus": 13, "grade": "C", "cost": "98.19"},
+        "M": "Skip",
+        "unprompted": "3",
+        "scaffold": "Codex App",
+        "think": "1"
+      }
+    },
+    {
+      "cells": {
+        "model": "Kimi-K3 (max)",
+        "H": {"minus": 6, "grade": "A", "cost": "29.59"},
+        "I": {"minus": 5, "grade": "A", "cost": "43.22"},
+        "J": {"minus": 22, "grade": "B", "cost": "43.23"},
+        "K": {"minus": 28, "grade": "D+", "cost": "383.49"},
+        "L": {"minus": 25, "grade": "D", "cost": "193.42"},
+        "M": {"minus": 26, "grade": "C+", "cost": "267.49"},
+        "unprompted": "2",
+        "scaffold": "Claude Code",
+        "think": "1"
+      },
+      "insights": {
+        "L": {"zh-CN": ["- 最终无法优化到 60 fps 目标"], "en-US": ["- Unable to optimize to 60 fps target"]}
+      }
+    },
+    {
+      "cells": {
+        "model": "Grok 4.7 (high)",
+        "H": {"minus": 8, "grade": "B", "cost": "53.87", "duration": 10.7},
+        "I": {"minus": 3, "grade": "A+", "cost": "15.68"},
+        "J": {"minus": 14, "grade": "C+", "cost": "32.91", "duration": 41.0},
+        "K": {"minus": 12, "grade": "C+", "cost": "139.47", "duration": 68.2},
+        "L": "Skip",
+        "M": "Skip",
+        "unprompted": "0",
+        "scaffold": "Grok Build",
+        "think": "1"
+      },
+      "insights": {
+        "H": {"zh-CN": ["- 主线功能异常"], "en-US": ["- Main feature bug"]},
+        "J": {"zh-CN": ["- 大量动画细节问题"], "en-US": ["- Lots of animation detail issues"]}
+      }
+    },
+    {
+      "cells": {
+        "model": "GLM-5.3 (max)",
+        "H": {"minus": 8, "grade": "B+", "cost": "11.48", "duration": 29.2},
+        "I": {"minus": 7, "grade": "A", "cost": "25.25"},
+        "J": {"minus": 20, "grade": "C+", "cost": "90.76", "duration": 156.4},
+        "K": {"minus": 30, "grade": "D", "cost": "83.29", "duration": 40.6},
+        "L": {"minus": 24, "grade": "D", "cost": "343.68", "duration": 245.6},
+        "M": {"grade": "Failed", "duration": 223.7},
+        "unprompted": "0",
+        "scaffold": "Claude Code",
+        "think": "1"
+      },
+      "insights": {
+        "K": {"zh-CN": ["- 鸿蒙 API 不熟，而且不会主动搜文档"], "en-US": ["- Not familiar with the HarmonyOS API and won't search for documentation."]},
+        "L": {"zh-CN": ["- 最终无法优化到 60 fps 目标"], "en-US": ["- Unable to optimize to 60 fps target"]},
+        "M": {"zh-CN": ["- 展示形态不可用"], "en-US": ["- Unable to design usable display content"]}
+      }
+    },
+    {
+      "cells": {
+        "model": "Qwen3.8-Max-0902 (max)",
+        "H": {"minus": 8, "grade": "B", "cost": "28.26"},
+        "I": {"minus": 7, "grade": "A", "cost": "109.76"},
+        "J": {"minus": 21, "grade": "C", "cost": "102.71"},
+        "K": {"minus": 13, "grade": "D", "cost": "211.18"},
+        "L": "Pending",
+        "M": {"minus": 26, "grade": "D", "cost": "347.42"},
+        "unprompted": "0",
+        "scaffold": "Claude Code",
+        "think": "1"
+      },
+      "insights": {
+        "J": {"zh-CN": ["+ 审美改进明显，UI 细致", "- 动画逻辑多处错误"], "en-US": ["+ Significantly improved aesthetics, refined UI", "- Multiple errors in animation logic"]},
+        "I": {"zh-CN": ["- 界面上留有大量调试文案", "- UI 设计粗糙"], "en-US": ["- The UI contains a lot of debugging text", "- The UI design is rough"]},
+        "K": {"zh-CN": ["- 无法自主完成关键功能", "- UI 设计粗糙"], "en-US": ["- Unable to complete key functions independently", "- The UI design is rough"]},
+        "M": {"zh-CN": ["- 无法完全遵守细节要求", "- 无法正确处理科学数据细节"], "en-US": ["- Unable to fully comply with detailed requirements", "- Unable to properly handle details of scientific data"]}
+      }
+    },
+    {
+      "cells": {
+        "model": "Gemini 3.7 Flash (high)",
+        "H": {"minus": 14, "grade": "B", "cost": "9.38"},
+        "I": {"minus": 8, "grade": "B", "cost": "16.84"},
+        "J": {"minus": 14, "grade": "B", "cost": "14.28"},
+        "K": {"minus": 34, "grade": "D", "cost": "28.93"},
+        "L": "Skip",
+        "M": "Skip",
+        "unprompted": "4",
+        "scaffold": "OpenCode CLI",
+        "think": "1"
+      }
+    },
+    {
+      "cells": {
+        "model": "MiMo-V2.6-Pro (high)",
+        "H": {"minus": 16, "grade": "C", "cost": "10.11", "duration": 188.1},
+        "I": {"minus": 5, "grade": "B+", "cost": "1.55"},
+        "J": {"minus": 14, "grade": "B", "cost": "7.23", "duration": 121.9},
+        "K": {"grade": "Failed", "duration": 255.9},
+        "L": "Skip",
+        "M": {"grade": "Failed", "duration": 465.8},
+        "unprompted": "0",
+        "scaffold": "Claude Code",
+        "think": "1"
+      },
+      "insights": {
+        "H": {"zh-CN": ["- 主线功能异常，过度调试", "- UI 设计粗糙"], "en-US": ["- Main feature bug, over debugging", "- The UI design is rough"]},
+        "I": {"zh-CN": ["- 主线功能异常"], "en-US": ["- Main feature bug"]},
+        "J": {"zh-CN": ["- 轻度不遵循指令"], "en-US": ["- Slightly not following prompts"]},
+        "K": {"zh-CN": ["- 主线功能不可用，无法自主解决"], "en-US": ["- Main feature is unavailable and cannot be resolved independently"]},
+        "M": {"zh-CN": ["- 无法完全遵守细节要求", "- 无法正确处理科学数据细节"], "en-US": ["- Unable to fully comply with detailed requirements", "- Unable to properly handle details of scientific data"]}
+      }
+    },
+    {
+      "cells": {
+        "model": "Grok 4.6 (high)",
+        "H": {"minus": 16, "grade": "C+", "cost": "17.67"},
+        "I": {"minus": 7, "grade": "B+", "cost": "18.69"},
+        "J": {"minus": 20, "grade": "C+", "cost": "23.19"},
+        "K": "Skip",
+        "L": "Skip",
+        "M": "Skip",
+        "unprompted": "1",
+        "scaffold": "Grok Build",
+        "think": "1"
+      }
+    },
+    {
+      "cells": {
+        "model": "Seed-2.1-Pro 0915 (high)",
+        "H": {"minus": 11, "grade": "B", "cost": "20.89"},
+        "I": {"minus": 5, "grade": "A", "cost": "50.68"},
+        "J": {"grade": "Failed", "duration": 127.5},
+        "K": {"minus": 30, "grade": "D", "cost": "71.77", "duration": 238.8},
+        "L": "Pending",
+        "M": "Pending",
+        "unprompted": "0",
+        "scaffold": "Claude Code",
+        "think": "1"
+      },
+      "insights": {
+        "I": {"zh-CN": ["- UI 错位"], "en-US": ["- UI misalignment"]},
+        "J": {"zh-CN": ["- 不遵循指令", "- 动画细节糟糕"], "en-US": ["- Not following prompts", "- Poor animation details"]},
+        "K": {"zh-CN": ["+ 自测手段丰富", "- 系统特性不熟悉"], "en-US": ["+ Various self-testing methods", "- Unfamiliarity with system features"]}
+      }
+    },
+    {
+      "cells": {
+        "model": "DeepSeek V4.1 Flash (max)",
+        "H": {"minus": 12, "grade": "B", "cost": "2.79"},
+        "I": {"minus": 7, "grade": "B", "cost": "2.92"},
+        "J": {"grade": "Failed", "duration": null},
+        "K": {"minus": 20, "grade": "C", "cost": "5.88"},
+        "L": "Pending",
+        "M": "Skip",
+        "unprompted": "0",
+        "scaffold": "Claude Code",
+        "think": "1"
+      },
+      "insights": {
+        "I": {"zh-CN": ["- UI 错位", "- 自测不充分，主线功能异常"], "en-US": ["- UI misalignment", "- Insufficient testing, main feature bug"]},
+        "J": {"zh-CN": ["- 不擅长可视化类任务，充满细节问题"], "en-US": ["- Not good at visualization tasks, lots of detail issues"]},
+        "K": {"zh-CN": ["- UI 粗糙"], "en-US": ["- The UI design is rough"]}
+      }
+    },
+    {
+      "cells": {
+        "model": "GLM-5.3-Flash (max)",
+        "H": {"minus": 9, "grade": "B", "cost": "4.21", "duration": 11.3},
+        "I": {"minus": 13, "grade": "B", "cost": "6.63"},
+        "J": {"grade": "Failed", "duration": 101.7},
+        "K": "Skip",
+        "L": "Skip",
+        "M": "Skip",
+        "unprompted": "0",
+        "scaffold": "Claude Code",
+        "think": "1"
+      }
+    },
+    {
+      "cells": {
+        "model": "DeepSeek V4 Pro 0813 (max)",
+        "H": {"minus": 14, "grade": "B", "cost": "13.46"},
+        "I": {"minus": 16, "grade": "C", "cost": "12.73"},
+        "J": {"grade": "Failed", "duration": null},
+        "K": {"minus": 16, "grade": "B", "cost": "18.64"},
+        "L": {"minus": 27, "grade": "D", "cost": "69.58"},
+        "M": "Skip",
+        "unprompted": "0",
+        "scaffold": "Claude Code",
+        "think": "1"
+      }
+    },
+    {
+      "cells": {
+        "model": "Muse Spark 1.2 (xhigh)",
+        "H": {"minus": 26, "grade": "C", "cost": "15.82"},
+        "I": {"minus": 11, "grade": "B", "cost": "17.76"},
+        "J": {"grade": "Failed", "duration": null},
+        "K": "Skip",
+        "L": "Skip",
+        "M": "Skip",
+        "unprompted": "0",
+        "scaffold": "Claude Code",
+        "think": "1"
+      }
+    },
+    {
+      "cells": {
+        "model": "DeepSeek V4 Flash 0731 (max)",
+        "H": {"minus": 17, "grade": "B", "cost": "3.95"},
+        "I": {"minus": 24, "grade": "D+", "cost": "2.72"},
+        "J": {"grade": "Failed", "duration": null},
+        "K": {"grade": "Failed", "duration": null},
+        "L": "Skip",
+        "M": "Skip",
+        "unprompted": "2",
+        "scaffold": "Claude Code",
+        "think": "1"
+      }
+    },
+    {
+      "cells": {
+        "model": "Sonnet 5 (high)",
+        "H": {"minus": 22, "grade": "C", "cost": "154.97"},
+        "I": {"minus": 16, "grade": "C+", "cost": "72.34"},
+        "J": {"grade": "Failed", "duration": null},
+        "K": "Skip",
+        "L": "Skip",
+        "M": "Skip",
+        "unprompted": "1",
+        "scaffold": "Claude Code",
+        "think": "1"
+      }
+    },
+    {
+      "cells": {
+        "model": "Hy3 (high)",
+        "H": {"minus": 10, "grade": "B", "cost": "2.01"},
+        "I": {"minus": 20, "grade": "C+", "cost": "13.29"},
+        "J": {"grade": "Failed", "duration": null},
+        "K": {"grade": "Failed", "duration": null},
+        "L": "Skip",
+        "M": "Skip",
+        "unprompted": "0",
+        "scaffold": "Claude Code",
+        "think": "1"
+      }
+    },
+    {
+      "cells": {
+        "model": "GPT-5.6 Luna (max)",
+        "H": {"minus": 27, "grade": "C", "cost": "3.84"},
+        "I": {"minus": 21, "grade": "C", "cost": "4.90"},
+        "J": {"grade": "Failed", "duration": null},
+        "K": "Skip",
+        "L": "Skip",
+        "M": "Skip",
+        "unprompted": "0",
+        "scaffold": "Codex",
+        "think": "1"
+      }
+    },
+    {
+      "cells": {
+        "model": "MiniMax-M3",
+        "H": {"minus": 30, "grade": "D", "cost": "2.42"},
+        "I": {"minus": 17, "grade": "C+", "cost": "8.28"},
+        "J": {"grade": "Failed", "duration": null},
+        "K": "Skip",
+        "L": "Skip",
+        "M": "Skip",
+        "unprompted": "1",
+        "scaffold": "Claude Code",
+        "think": "1"
+      }
+    }
+  ]
+}

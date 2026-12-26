@@ -101,6 +101,22 @@ const TRANSLATIONS = {
     "zh-CN": "按模型或字段关键字过滤",
     "en-US": "Filter by model or column keywords",
   },
+  "controls.metric.label": {
+    "zh-CN": "小字显示",
+    "en-US": "Sub-label",
+  },
+  "controls.metric.aria": {
+    "zh-CN": "切换任务单元格小字显示的成本或耗时",
+    "en-US": "Switch task cell sub-labels between cost and duration",
+  },
+  "controls.metric.cost": {
+    "zh-CN": "成本",
+    "en-US": "Cost",
+  },
+  "controls.metric.duration": {
+    "zh-CN": "耗时",
+    "en-US": "Duration",
+  },
   "placeholders.loadingError": {
     "zh-CN": "加载数据失败，请稍后重试。",
     "en-US": "Failed to load data. Please try again soon.",
@@ -141,9 +157,9 @@ const TRANSLATIONS = {
     "zh-CN": "无法加载清单：{{status}}",
     "en-US": "Unable to load dataset manifest: {{status}}",
   },
-  "errors.csvLoad": {
-    "zh-CN": "无法加载 CSV：{{path}}",
-    "en-US": "Unable to load CSV: {{path}}",
+  "errors.datasetLoad": {
+    "zh-CN": "无法加载数据集：{{path}}",
+    "en-US": "Unable to load dataset: {{path}}",
   },
   "category.code_v3": {
     "zh-CN": "Agentic",
@@ -401,6 +417,10 @@ const TRANSLATIONS = {
     "zh-CN": "成本",
     "en-US": "Cost",
   },
+  "table.durationValue": {
+    "zh-CN": "{{value}} 分钟",
+    "en-US": "{{value}} min",
+  },
   "table.mobile.moreFields": {
     "zh-CN": "更多字段",
     "en-US": "More fields",
@@ -472,6 +492,50 @@ const TRANSLATIONS = {
   "chart.figure.number": {
     "zh-CN": "图 {{n}}",
     "en-US": "FIG. {{n}}",
+  },
+  "agenticChart.section.title": {
+    "zh-CN": "档位与耗时",
+    "en-US": "Grade & Duration",
+  },
+  "agenticChart.section.note": {
+    "zh-CN": "共 1 幅",
+    "en-US": "1 figure",
+  },
+  "agenticChart.figure.title": {
+    "zh-CN": "平均档位 × 平均耗时分布",
+    "en-US": "Average Grade × Average Duration",
+  },
+  "agenticChart.axis.duration": {
+    "zh-CN": "平均耗时（分钟）",
+    "en-US": "Average duration (min)",
+  },
+  "agenticChart.axis.grade": {
+    "zh-CN": "平均档位",
+    "en-US": "Average grade",
+  },
+  "agenticChart.tooltip.duration": {
+    "zh-CN": "平均耗时",
+    "en-US": "Avg. duration",
+  },
+  "agenticChart.tooltip.grade": {
+    "zh-CN": "平均档位",
+    "en-US": "Avg. grade",
+  },
+  "agenticChart.quad.tl": {
+    "zh-CN": "快而强",
+    "en-US": "Fast & strong",
+  },
+  "agenticChart.quad.tr": {
+    "zh-CN": "慢而强",
+    "en-US": "Slow & strong",
+  },
+  "agenticChart.quad.bl": {
+    "zh-CN": "快而弱",
+    "en-US": "Fast & weak",
+  },
+  "agenticChart.quad.br": {
+    "zh-CN": "慢而弱",
+    "en-US": "Slow & weak",
   },
   "chart.figure.title.cost": {
     "zh-CN": "性能 × 成本象限分布",
@@ -805,6 +869,14 @@ const TRANSLATIONS = {
   "insight.task": {
     "zh-CN": "任务 {{id}}",
     "en-US": "Task {{id}}",
+  },
+  "insight.meta.cost": {
+    "zh-CN": "成本 {{value}}",
+    "en-US": "Cost {{value}}",
+  },
+  "insight.meta.duration": {
+    "zh-CN": "耗时 {{value}}",
+    "en-US": "Duration {{value}}",
   },
   "insight.close": {
     "zh-CN": "关闭详情卡片",

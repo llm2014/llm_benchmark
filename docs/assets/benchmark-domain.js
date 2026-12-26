@@ -19,7 +19,7 @@ export const MODEL_HEADER_CANDIDATES = ["模型", "Model"];
 const CHINA_MODEL_PATTERNS = [
   /[\u4e00-\u9fff]/,
   /^k2(?:\b|[.\s-])/i,
-  /\b(?:baichuan|chatglm|deepseek|doubao|ernie|erine|glm|hunyuan|kat|kimi|ling|longcat|minimax|mimo|openpangu|pangu|qwen|qwn|qvq|qwq|ring|seed|sensechat|sensenova|spark|step|tencent|tiangong|yi|hy|dots)(?=$|[^a-z0-9]|[0-9])/i,
+  /\b(?:baichuan|chatglm|coze|deepseek|doubao|ernie|erine|glm|hunyuan|kat|kimi|ling|longcat|minimax|mimo|openpangu|pangu|qwen|qwn|qvq|qwq|ring|seed|sensechat|sensenova|spark|step|tencent|tiangong|yi|hy|dots)(?=$|[^a-z0-9]|[0-9])/i,
 ];
 
 const US_MODEL_PATTERNS = [
@@ -34,7 +34,10 @@ export const CODE_V3_AUXILIARY_HEADERS = new Set([
   "总扣分",
 ]);
 
-const CODE_V3_GRADE_ORDER = new Map([
+// Agentic grade ladder — a rank of letter tiers, NOT a test score. Reused by
+// the sort key and by the Agentic duration/grade chart. `minus` (deduction)
+// never enters this mapping: it ranks cells within a tier, not across tiers.
+export const CODE_V3_GRADE_LADDER = new Map([
   ["Perfect", 10],
   ["A+", 8],
   ["A", 7],
@@ -44,6 +47,7 @@ const CODE_V3_GRADE_ORDER = new Map([
   ["C", 3],
   ["D+", 2],
   ["D", 1],
+  ["Failed", 0],
 ]);
 
 // Historical data remains in the manifest but is not exposed in navigation.
@@ -339,7 +343,7 @@ export function isCodeV3ProjectColumn(headers, currentCategory, columnIndex) {
   );
 }
 
-export function parseCodeV3RankGrade(value) {
+export function parseCodeV3MinusGrade(value) {
   const normalized = String(value ?? "").trim();
   if (!normalized) return null;
   const match = CODE_V3_CELL_PATTERN.exec(normalized);
@@ -347,7 +351,8 @@ export function parseCodeV3RankGrade(value) {
   const isPerfect = match[3] === undefined;
   const gradeBase = isPerfect ? "Perfect" : match[3].toUpperCase();
   return {
-    rank: match[1] ? match[1].trim() : null,
+    // The leading "4/" in "4/A+" is the point deduction, not a ranking.
+    minus: match[1] ? match[1].trim() : null,
     grade: isPerfect ? "Perfect" : `${gradeBase}${match[4] || ""}`,
     gradeBase,
     price: match[5] || null,
@@ -368,6 +373,79 @@ export function getCodeV3StatusTone(value) {
   if (/^(?:failed|timeout)\b/.test(normalized)) return "failed";
   if (/^pending\b/.test(normalized)) return "pending";
   return null;
+}
+
+/** Numeric ladder position of an Agentic cell, Perfect 10 → Failed 0.
+ *  Pass sits halfway between A (7) and A+ (8); treating it as exactly A
+ *  understates it, treating it as A+ overstates it. Skip / Pending are status
+ *  marks, not grades, so they return null and never enter the average tier.
+ *  Timeout shares the failed tone and lands at 0. */
+export function gradeLadderScore(value) {
+  const normalized = String(value ?? "").trim();
+  if (!normalized) return null;
+  const parsed = parseCodeV3MinusGrade(normalized);
+  if (parsed) {
+    const score = CODE_V3_GRADE_LADDER.get(parsed.grade);
+    return Number.isFinite(score) ? score : null;
+  }
+  const tone = getCodeV3StatusTone(normalized);
+  if (tone === "failed") return 0;
+  if (tone === "pass") {
+    return (CODE_V3_GRADE_LADDER.get("A") + CODE_V3_GRADE_LADDER.get("A+")) / 2;
+  }
+  return null;
+}
+
+// minus (point deduction) refines the tier from within: a `5/B` must rank
+// below a `10/B` without ever dropping into the C+ tier. Its scale differs by
+// tier (A+ ~1..6, D ~13..60), so a global constant would saturate weak tiers
+// while barely moving strong ones. Normalize within each tier using that
+// tier's own P10/P50/P90 from the loaded dataset, then scale by a quarter of
+// the ladder's smallest step — derived from the ladder, not from the data.
+const AGENTIC_LADDER_VALUES = [...new Set(CODE_V3_GRADE_LADDER.values())].sort((a, b) => a - b);
+const AGENTIC_MIN_LADDER_STEP = Math.min(
+  ...AGENTIC_LADDER_VALUES.slice(1).map((value, index) => value - AGENTIC_LADDER_VALUES[index])
+);
+export const AGENTIC_WITHIN_TIER_OFFSET = AGENTIC_MIN_LADDER_STEP / 4;
+
+/** Empirical within-tier deduction profile from the currently loaded dataset. */
+export function buildAgenticMinusProfile(cells) {
+  const byGrade = new Map();
+  for (const value of cells) {
+    const parsed = parseCodeV3MinusGrade(String(value ?? "").trim());
+    if (!parsed || parsed.minus === null) continue;
+    const minus = Number(parsed.minus);
+    if (!Number.isFinite(minus)) continue;
+    if (!byGrade.has(parsed.grade)) byGrade.set(parsed.grade, []);
+    byGrade.get(parsed.grade).push(minus);
+  }
+  const profile = new Map();
+  byGrade.forEach((values, grade) => {
+    const sorted = values.slice().sort((a, b) => a - b);
+    const quantile = (ratio) =>
+      sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * ratio))];
+    profile.set(grade, { p10: quantile(0.1), p50: quantile(0.5), p90: quantile(0.9) });
+  });
+  return profile;
+}
+
+/** Scorer: the tier's median deduction is the reference, so typical cells sit
+ *  at the nominal ladder score and only within-tier deviations move them. */
+export function createAgenticGradeWeighter(profile) {
+  return (value) => {
+    const normalized = String(value ?? "").trim();
+    const base = gradeLadderScore(normalized);
+    if (base === null) return null;
+    const parsed = parseCodeV3MinusGrade(normalized);
+    if (!parsed || parsed.minus === null) return base;
+    const minus = Number(parsed.minus);
+    const band = profile?.get(parsed.grade);
+    if (!Number.isFinite(minus) || !band) return base;
+    const p50 = band.p50;
+    const spread = minus <= p50 ? p50 - band.p10 : band.p90 - p50;
+    const relative = spread > 0 ? (minus - p50) / spread : 0;
+    return base - AGENTIC_WITHIN_TIER_OFFSET * Math.max(-1, Math.min(1, relative));
+  };
 }
 
 // 状态文字后可跟一个括号价格（Timeout(132.23)），与档位格的 (k) 同规则。
@@ -459,12 +537,12 @@ export function parseCodeV3SortKey(value) {
   if (tone === "pass") return { gradeOrder: 9, errorCount: 0 };
   // Failed 与 Timeout 同为最低档，排在档位格之后。
   if (tone === "failed") return { gradeOrder: 0, errorCount: 0 };
-  const parsed = parseCodeV3RankGrade(normalized);
+  const parsed = parseCodeV3MinusGrade(normalized);
   if (parsed) {
-    const errorCount = parsed.rank === null ? 0 : Number(parsed.rank);
+    const errorCount = parsed.minus === null ? 0 : Number(parsed.minus);
     if (!Number.isNaN(errorCount)) {
       return {
-        gradeOrder: CODE_V3_GRADE_ORDER.get(parsed.grade),
+        gradeOrder: CODE_V3_GRADE_LADDER.get(parsed.grade),
         errorCount,
       };
     }

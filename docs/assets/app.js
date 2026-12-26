@@ -18,7 +18,6 @@ import {
   MODEL_HEADER_CANDIDATES,
   TRENDS_DEFAULT_SELECTED,
   TRENDS_SUPPORTED,
-  buildCodeV3InsightIndex,
   buildDatasetKey,
   classifyModelCountry,
   extractCodeV3TaskId,
@@ -30,18 +29,21 @@ import {
   isThinkRow,
   normalizeCountryFilter,
   normalizeInferenceFilter,
-  parseCodeV3RankGrade as parseCodeV3RankGradeValue,
+  parseCodeV3MinusGrade as parseCodeV3MinusGradeValue,
   parseCodeV3StatusPrice as parseCodeV3StatusPriceValue,
-  parseCsv,
   parseCurrencyNumber,
   parseSortableNumber,
   resolveCodeV3Insight,
   sortRows as sortBenchmarkRows,
 } from "./benchmark-domain.js?v=20261221-share-tab-3";
+import { fetchDataset, fetchCsvTable } from "./dataset-loader.js?v=20261221-share-tab-3";
 import { createCharts } from "./charts.js?v=20261221-share-tab-3";
 import { exportTableImage } from "./table-export.js?v=20261221-share-tab-3";
 import { exportCoverImage } from "./cover-export.js?v=20261221-share-tab-3";
 import { createShareBoardCard } from "./share-board-card.js?v=20261221-share-tab-3";
+
+// code_v3 datasets are JSON (typed cells + inline insights); the rest are CSV.
+const datasetPath = (entry) => entry.file ?? entry.csv;
 
 const DATASET_TITLE_KEYS = {
   月榜: "dataset.title.monthly",
@@ -177,6 +179,10 @@ const state = {
   headers: [],
   rows: [],
   filteredRows: [],
+  // Typed per-cell metrics (duration in minutes), aligned with state.rows.
+  cellMetrics: [],
+  hasDuration: false,
+  metricView: "cost",
   searchQuery: "",
   simpleMode: SIMPLE_MODE,
   deletedRowKeys: new Set(),
@@ -204,8 +210,7 @@ const state = {
   },
 };
 
-const csvCache = new Map();
-const insightCache = new Map();
+const datasetCache = new Map();
 
 function collectChartFigure(metric) {
   const suffix = metric.charAt(0).toUpperCase() + metric.slice(1);
@@ -230,6 +235,11 @@ const elements = {
   inferenceFilter: document.getElementById("inferenceFilter"),
   countryFilter: document.getElementById("countryFilter"),
   searchInput: document.getElementById("searchInput"),
+  metricControl: document.getElementById("metricControl"),
+  metricLabel: document.getElementById("metricLabel"),
+  metricToggle: document.getElementById("metricToggle"),
+  metricCost: document.getElementById("metricCost"),
+  metricDuration: document.getElementById("metricDuration"),
   tableStickyScope: document.getElementById("tableStickyScope"),
   tableContainer: document.getElementById("tableContainer"),
   tableNote: document.getElementById("tableNote"),
@@ -263,6 +273,18 @@ const elements = {
     time: collectChartFigure("time"),
     token: collectChartFigure("token"),
     radar: collectChartFigure("radar"),
+  },
+  agenticChart: {
+    section: document.getElementById("agenticChartSection"),
+    heading: document.getElementById("agenticChartSectionHeading"),
+    note: document.getElementById("agenticChartSectionNote"),
+    figure: document.getElementById("agenticChartFigure"),
+    tag: document.getElementById("agenticChartTag"),
+    title: document.getElementById("agenticChartTitle"),
+    axes: document.getElementById("agenticChartAxes"),
+    sample: document.getElementById("agenticChartSample"),
+    readout: document.getElementById("agenticChartReadout"),
+    canvas: document.getElementById("agenticBenchmarkChart"),
   },
   viewTabs: document.getElementById("viewTabs"),
   viewTabBoard: document.getElementById("viewTabBoard"),
@@ -462,6 +484,19 @@ function updateStaticCopy() {
     elements.searchInput.setAttribute("aria-label", t("controls.search.aria"));
     elements.searchInput.placeholder = t("controls.search.placeholder");
   }
+  if (elements.metricLabel) {
+    elements.metricLabel.textContent = t("controls.metric.label");
+  }
+  if (elements.metricToggle) {
+    elements.metricToggle.setAttribute("aria-label", t("controls.metric.aria"));
+  }
+  if (elements.metricCost) {
+    elements.metricCost.textContent = t("controls.metric.cost");
+  }
+  if (elements.metricDuration) {
+    elements.metricDuration.textContent = t("controls.metric.duration");
+  }
+  updateMetricToggle();
   if (elements.exportImageLabel) {
     elements.exportImageLabel.textContent = t("table.export.button");
   }
@@ -633,6 +668,7 @@ function parseHashState(rawHash = window.location.hash) {
     inferenceFilter: normalizeInferenceFilter((params.get("inference") || "").trim()),
     countryFilter: normalizeCountryFilter((params.get("country") || "").trim()),
     searchQuery: (params.get("search") || "").trim(),
+    metricView: params.get("metric") === "duration" ? "duration" : "cost",
   };
 }
 
@@ -677,6 +713,9 @@ function buildHashFromState() {
   }
   if (state.searchQuery) {
     params.set("search", state.searchQuery);
+  }
+  if (state.metricView === "duration" && state.hasDuration) {
+    params.set("metric", "duration");
   }
   return params.toString();
 }
@@ -757,6 +796,8 @@ async function applyStateFromHash(rawHash = window.location.hash) {
     state.searchQuery = nextSearch;
     elements.searchInput.value = nextSearch;
 
+    state.metricView = state.hasDuration ? hashState.metricView : "cost";
+    updateMetricToggle();
     applyFiltersAndRender();
   } finally {
     isApplyingHashState = false;
@@ -1075,6 +1116,13 @@ function bindEventHandlers() {
     syncHashFromState();
   });
 
+  if (elements.metricToggle) {
+    elements.metricToggle.addEventListener("click", (event) => {
+      const button = event.target.closest("button[data-metric]");
+      if (button) setMetricView(button.dataset.metric);
+    });
+  }
+
   if (elements.exportImageButton) {
     elements.exportImageButton.addEventListener("click", handleExportImage);
   }
@@ -1301,17 +1349,14 @@ async function loadDatasetByKey(key) {
     return;
   }
 
-  state.currentDatasetDirectory = getDatasetDirectoryFromPath(dataset.csv);
+  state.currentDatasetDirectory = getDatasetDirectoryFromPath(datasetPath(dataset));
 
   showPlaceholder(t("placeholders.loadingTable"));
 
   state.insights = createEmptyCodeV3InsightIndex();
   hideCodeV3InsightPopover();
-  const [{ headers, rows }, insights] = await Promise.all([
-    fetchCsvDataset(dataset.csv),
-    fetchCodeV3Insights(dataset.insights),
-  ]);
-  state.insights = insights;
+  const { headers, rows, insights, metrics } = await fetchDatasetFile(datasetPath(dataset));
+  state.insights = insights ?? createEmptyCodeV3InsightIndex();
   const thinkIndex = headers.findIndex(
     (header) => header && header.trim().toLowerCase() === "think"
   );
@@ -1341,6 +1386,16 @@ async function loadDatasetByKey(key) {
   }
 
   state.headers = displayHeaders;
+  // metrics mirrors the string matrix; drop the Think column in lockstep so
+  // row.sourceIndex + display columnIndex stay aligned with state.cellMetrics.
+  state.cellMetrics = (metrics ?? []).map((row) =>
+    thinkIndex === -1 ? row.slice() : row.filter((_, index) => index !== thinkIndex)
+  );
+  state.hasDuration = state.cellMetrics.some((row) =>
+    row.some((meta) => Number.isFinite(meta?.duration))
+  );
+  if (!state.hasDuration) state.metricView = "cost";
+  updateMetricToggle();
   state.rows = rows.map((row, rowIndex) => {
     const cells =
       thinkIndex === -1 ? row.slice() : row.filter((_, index) => index !== thinkIndex);
@@ -1348,6 +1403,7 @@ async function loadDatasetByKey(key) {
     const modelName = modelColumnIndex === -1 ? "" : cells[modelColumnIndex];
     return {
       cells,
+      sourceIndex: rowIndex,
       memoryKey: `${key}:${rowIndex}`,
       isThink: thinkIndex !== -1 && isThinkRow(thinkValue),
       modelCountry: classifyModelCountry(modelName),
@@ -1366,43 +1422,15 @@ async function loadDatasetByKey(key) {
   updateMeta(dataset);
 }
 
-async function fetchCsvDataset(path) {
-  if (csvCache.has(path)) {
-    return csvCache.get(path);
+async function fetchDatasetFile(path) {
+  if (!datasetCache.has(path)) {
+    const options = {
+      formatError: (file) => t("errors.datasetLoad", { path: file }, `Unable to load dataset: ${file}`),
+    };
+    const loader = path.endsWith(".json") ? fetchDataset : fetchCsvTable;
+    datasetCache.set(path, loader(path, options));
   }
-  const promise = (async () => {
-    const response = await fetch(path, { cache: "no-cache" });
-    if (!response.ok) {
-      throw new Error(t("errors.csvLoad", { path }, `Unable to load CSV: ${path}`));
-    }
-    const text = await response.text();
-    return parseCsv(text);
-  })();
-  csvCache.set(path, promise);
-  return promise;
-}
-
-async function fetchCodeV3Insights(path) {
-  if (!path) return createEmptyCodeV3InsightIndex();
-  if (insightCache.has(path)) {
-    return insightCache.get(path);
-  }
-
-  const promise = (async () => {
-    try {
-      const response = await fetch(path, { cache: "no-cache" });
-      if (!response.ok) {
-        throw new Error(`Unable to load Code V3 insights: ${path} (${response.status})`);
-      }
-      return buildCodeV3InsightIndex(await response.json());
-    } catch (error) {
-      console.warn("Code V3 insights are unavailable; continuing without detail cards.", error);
-      return createEmptyCodeV3InsightIndex();
-    }
-  })();
-
-  insightCache.set(path, promise);
-  return promise;
+  return datasetCache.get(path);
 }
 
 function applyFiltersAndRender() {
@@ -1504,7 +1532,7 @@ function getExportColumnIndices() {
   return indices;
 }
 
-function buildExportCell(header, rawValue, columnIndex, modelColumnIndex, isThink) {
+function buildExportCell(header, rawValue, columnIndex, modelColumnIndex, isThink, meta = null) {
   const cell = {
     text: rawValue ? formatCellForDisplay(header, rawValue) : "—",
     sub: null,
@@ -1521,10 +1549,10 @@ function buildExportCell(header, rawValue, columnIndex, modelColumnIndex, isThin
   }
 
   if (state.currentCategory === "code_v3") {
-    const parsed = parseCodeV3RankGrade(rawValue);
+    const parsed = parseCodeV3MinusGrade(rawValue);
     if (parsed) {
-      cell.text = `${parsed.rank !== null ? `${parsed.rank}/` : ""}${parsed.grade}`;
-      cell.sub = formatCodeV3Price(parsed.price);
+      cell.text = `${parsed.minus !== null ? `${parsed.minus}/` : ""}${parsed.grade}`;
+      cell.sub = getCodeV3MetricLabel(parsed.price, meta);
       cell.tone = `grade-${parsed.gradeBase.toLowerCase()}`;
       cell.bold = true;
       return cell;
@@ -1533,7 +1561,10 @@ function buildExportCell(header, rawValue, columnIndex, modelColumnIndex, isThin
     const statusPrice = parseCodeV3StatusPriceValue(rawValue);
     if (statusPrice) {
       cell.text = statusPrice.label;
-      cell.sub = formatCodeV3Price(statusPrice.price);
+      cell.sub = getCodeV3MetricLabel(statusPrice.price, meta);
+    } else if (meta !== null) {
+      // Failed-style grade cells have no cost but may carry a duration.
+      cell.sub = getCodeV3MetricLabel(null, meta);
     }
     const statusClass = getCodeV3StatusClass(rawValue) || "";
     const backgroundClass = getCodeV3CellBackgroundClass(rawValue) || "";
@@ -1571,7 +1602,14 @@ function buildExportPayload() {
     .filter((row) => !state.deletedRowKeys.has(row.memoryKey))
     .map((row) => ({
       cells: indices.map((index) =>
-        buildExportCell(state.headers[index], row.cells[index], index, modelColumnIndex, row.isThink)
+        buildExportCell(
+          state.headers[index],
+          row.cells[index],
+          index,
+          modelColumnIndex,
+          row.isThink,
+          getCellMetric(row, index)
+        )
       ),
     }));
 
@@ -1847,7 +1885,7 @@ function getCodeV3StatusClass(value) {
 
 function getCodeV3GradeCellClass(value) {
   if (state.currentCategory !== "code_v3") return null;
-  const parsed = parseCodeV3RankGrade(value);
+  const parsed = parseCodeV3MinusGrade(value);
   if (!parsed) return null;
   return `codev3-cell--${parsed.gradeBase.toLowerCase()}`;
 }
@@ -1870,9 +1908,9 @@ function getCodeV3CellBackgroundClass(value) {
   return `codev3-cell--${tone}`;
 }
 
-function parseCodeV3RankGrade(value) {
+function parseCodeV3MinusGrade(value) {
   if (state.currentCategory !== "code_v3") return null;
-  return parseCodeV3RankGradeValue(value);
+  return parseCodeV3MinusGradeValue(value);
 }
 
 function formatCodeV3Price(price) {
@@ -1881,24 +1919,93 @@ function formatCodeV3Price(price) {
   return formatPriceForLocale(price, state.locale, { allowBare: true });
 }
 
-function appendCodeV3ValueContent(target, value) {
-  const parsed = parseCodeV3RankGrade(value);
+function formatDuration(minutes) {
+  if (!Number.isFinite(minutes)) return null;
+  const value = Number.isInteger(minutes) ? String(minutes) : String(Math.round(minutes * 10) / 10);
+  return t("table.durationValue", { value }, state.locale === "zh-CN" ? `${value} 分钟` : `${value} min`);
+}
+
+/** Typed metrics ride in a matrix aligned with state.rows; null = no metrics. */
+function getCellMetric(row, columnIndex) {
+  return state.cellMetrics[row?.sourceIndex]?.[columnIndex] ?? null;
+}
+
+/** The sub-label slot is toggled, never widened: task columns stay at 100px. */
+function updateMetricToggle() {
+  const visible = state.hasDuration && state.currentCategory === "code_v3" && state.view === "board";
+  if (elements.metricControl) elements.metricControl.hidden = !visible;
+  for (const [button, view] of [
+    [elements.metricCost, "cost"],
+    [elements.metricDuration, "duration"],
+  ]) {
+    if (!button) continue;
+    const active = state.metricView === view;
+    button.setAttribute("aria-pressed", String(active));
+    button.classList.toggle("is-active", active);
+  }
+}
+
+function setMetricView(view) {
+  if (view !== "cost" && view !== "duration") return;
+  if (view === "duration" && !state.hasDuration) return;
+  state.metricView = view;
+  updateMetricToggle();
+  applyFiltersAndRender();
+  syncHashFromState();
+}
+
+/** Resolve what the .codev3-price small-text line shows in the current view.
+ *  Returns null when the selected metric is absent; appendCodeV3MetricLine then
+ *  keeps an invisible placeholder line so toggling never changes row height. */
+function getCodeV3MetricLabel(price, meta) {
+  if (state.currentCategory === "code_v3" && state.metricView === "duration") {
+    return formatDuration(meta?.duration);
+  }
+  return formatCodeV3Price(price);
+}
+
+/** The small-text line stays present whenever the cell carries either metric.
+ *  Otherwise a cost-only cell loses its second line in duration view and the
+ *  whole row jumps ~10px on toggle. The placeholder is invisible but takes up
+ *  exactly the same line box (see .codev3-price--placeholder in styles.css). */
+function appendCodeV3MetricLine(result, label, hasMetric, fallbackLabel = null) {
+  if (!hasMetric) return;
+  const span = document.createElement("span");
+  span.className = "codev3-price";
+  // Keep the other metric's real text in the placeholder (hidden via CSS) so
+  // its line box is pixel-identical to the visible label, not just estimated.
+  span.textContent = label ?? fallbackLabel ?? "\u00A0";
+  if (state.metricView === "duration") span.classList.add("codev3-duration");
+  if (!label) {
+    span.classList.add("codev3-price--placeholder");
+    span.setAttribute("aria-hidden", "true");
+  }
+  result.appendChild(span);
+}
+
+function appendCodeV3ValueContent(target, value, meta = null) {
+  const parsed = parseCodeV3MinusGrade(value);
+  const durationLabel = formatDuration(meta?.duration);
+  const metricLabel = (price) => getCodeV3MetricLabel(price, meta);
   if (!parsed) {
-    // 状态文字带括号价格时（Timeout(132.23)）复用档位格的 result 结构，
-    // 让价格以 .codev3-price 小字显示，并按当前语言换算币种。
+    // 状态文字带括号价格时（Timeout(132.23)）复用档位格的 result 结构；
+    // Failed 这类 grade 对象虽无 cost，但有 duration 槽位，同样需要两行结构。
     const statusPrice = state.currentCategory === "code_v3" ? parseCodeV3StatusPriceValue(value) : null;
-    const price = statusPrice ? formatCodeV3Price(statusPrice.price) : null;
-    if (statusPrice && price) {
+    const costValue = statusPrice?.price ?? null;
+    const hasDurationSlot = meta !== null;
+    if (statusPrice || hasDurationSlot) {
       const result = document.createElement("span");
       result.className = "codev3-result";
       const label = document.createElement("span");
       label.className = "codev3-score";
-      label.textContent = statusPrice.label;
+      label.textContent = statusPrice ? statusPrice.label : value;
       result.appendChild(label);
-      const priceLabel = document.createElement("span");
-      priceLabel.className = "codev3-price";
-      priceLabel.textContent = price;
-      result.appendChild(priceLabel);
+      appendCodeV3MetricLine(
+        result,
+        metricLabel(costValue),
+        costValue !== null || hasDurationSlot,
+        durationLabel ?? formatCodeV3Price(costValue)
+      );
       target.appendChild(result);
       return;
     }
@@ -1911,11 +2018,11 @@ function appendCodeV3ValueContent(target, value) {
   const score = document.createElement("span");
   score.className = "codev3-score";
 
-  if (parsed.rank !== null) {
-    const rank = document.createElement("span");
-    rank.className = "codev3-rank";
-    rank.textContent = `${parsed.rank}/`;
-    score.appendChild(rank);
+  if (parsed.minus !== null) {
+    const minus = document.createElement("span");
+    minus.className = "codev3-minus";
+    minus.textContent = `${parsed.minus}/`;
+    score.appendChild(minus);
   }
 
   const grade = document.createElement("span");
@@ -1924,13 +2031,12 @@ function appendCodeV3ValueContent(target, value) {
   score.appendChild(grade);
   result.appendChild(score);
 
-  const price = formatCodeV3Price(parsed.price);
-  if (price) {
-    const priceLabel = document.createElement("span");
-    priceLabel.className = "codev3-price";
-    priceLabel.textContent = price;
-    result.appendChild(priceLabel);
-  }
+  appendCodeV3MetricLine(
+    result,
+    metricLabel(parsed.price),
+    parsed.price !== null || meta !== null,
+    durationLabel ?? formatCodeV3Price(parsed.price)
+  );
 
   target.appendChild(result);
 }
@@ -1957,7 +2063,7 @@ function getInsightKindLabel(kind) {
   return t(`insight.type.${kind}`, undefined, kind);
 }
 
-function buildCodeV3InsightPopoverContent({ rowId, taskId, taskLabel, insight }) {
+function buildCodeV3InsightPopoverContent({ rowId, taskId, taskLabel, insight, metrics = [] }) {
   const fragment = document.createDocumentFragment();
   const header = document.createElement("header");
   header.className = "codev3-insight-header";
@@ -1990,6 +2096,20 @@ function buildCodeV3InsightPopoverContent({ rowId, taskId, taskLabel, insight })
   actions.appendChild(closeButton);
   header.appendChild(actions);
   fragment.appendChild(header);
+
+  // The popover has room that the 100px task column does not: both metrics are
+  // always shown here, regardless of which one the sub-label toggle selects.
+  if (metrics.length) {
+    const meta = document.createElement("p");
+    meta.className = "codev3-insight-metrics";
+    metrics.forEach((label) => {
+      const item = document.createElement("span");
+      item.className = "codev3-insight-metric";
+      item.textContent = label;
+      meta.appendChild(item);
+    });
+    fragment.appendChild(meta);
+  }
 
   const list = document.createElement("ul");
   list.className = "codev3-insight-list";
@@ -2086,18 +2206,26 @@ function hideCodeV3InsightPopover(cell = null) {
   insightBackdrop?.classList.remove("is-visible");
 }
 
-function getCodeV3InsightContext(rowId, header) {
+function getCodeV3InsightContext(rowId, header, { value = "", meta = null } = {}) {
   const taskId = extractCodeV3TaskId(header);
   if (!rowId || !taskId) return null;
   const insight = resolveCodeV3Insight(state.insights, rowId, taskId, state.locale);
   if (!insight) return null;
 
+  const parsed = parseCodeV3MinusGrade(value);
+  const statusPrice = parsed ? null : parseCodeV3StatusPriceValue(value);
+  const metrics = [];
+  const cost = formatCodeV3Price(parsed?.price ?? statusPrice?.price);
+  const duration = formatDuration(meta?.duration);
+  if (cost) metrics.push(t("insight.meta.cost", { value: cost }));
+  if (duration) metrics.push(t("insight.meta.duration", { value: duration }));
+
   const taskLabel = String(header).replace(/\s*\([A-Z]\)\s*$/, "").trim();
-  return { rowId, taskId, taskLabel, insight };
+  return { rowId, taskId, taskLabel, insight, metrics };
 }
 
-function attachCodeV3InsightCell(cell, { rowId, header }) {
-  const context = getCodeV3InsightContext(rowId, header);
+function attachCodeV3InsightCell(cell, { rowId, header, value = "", meta = null }) {
+  const context = getCodeV3InsightContext(rowId, header, { value, meta });
   if (!context) return;
   const popover = ensureCodeV3InsightPopover();
   cell.classList.add("codev3-cell--has-insight");
@@ -2109,8 +2237,8 @@ function attachCodeV3InsightCell(cell, { rowId, header }) {
   cell.addEventListener("blur", () => hideCodeV3InsightPopover(cell));
 }
 
-function attachMobileCodeV3InsightTarget(target, { rowId, header }) {
-  const context = getCodeV3InsightContext(rowId, header);
+function attachMobileCodeV3InsightTarget(target, { rowId, header, value = "", meta = null }) {
+  const context = getCodeV3InsightContext(rowId, header, { value, meta });
   if (!context) return;
   const popover = ensureCodeV3InsightPopover();
   target.classList.add("mobile-codev3-insight-trigger");
@@ -2177,6 +2305,7 @@ function resolveFieldByGroup(row, fieldGroup, headerIndexMap, usedIndices) {
       value: formatCellForDisplay(rawHeader, value),
       rawHeader,
       tone,
+      meta: getCellMetric(row, index),
       statusClass: getCodeV3StatusClass(value),
     };
   }
@@ -2196,6 +2325,7 @@ function collectRemainingFields(row, usedIndices) {
     fields.push({
       label: header ? getHeaderLabel(header) : t("table.mobile.unnamedField"),
       value: formatCellForDisplay(header, value),
+      meta: getCellMetric(row, index),
       statusClass: getCodeV3StatusClass(value),
     });
   });
@@ -2219,7 +2349,7 @@ function appendCardMetric(metricsContainer, metric, isPrimary = false) {
   if (metric.statusClass) {
     value.classList.add(...metric.statusClass.split(" "));
   }
-  appendCodeV3ValueContent(value, metric.value);
+  appendCodeV3ValueContent(value, metric.value, metric.meta);
 
   item.appendChild(label);
   item.appendChild(value);
@@ -2247,12 +2377,17 @@ function appendStructuredMetric(rowElement, metric, rowId = "") {
   if (metric.statusClass) {
     value.classList.add(...metric.statusClass.split(" "));
   }
-  appendCodeV3ValueContent(value, metric.value);
+  appendCodeV3ValueContent(value, metric.value, metric.meta);
 
   item.appendChild(label);
   item.appendChild(value);
   if (state.currentCategory === "code_v3") {
-    attachMobileCodeV3InsightTarget(item, { rowId, header: metric.rawHeader });
+    attachMobileCodeV3InsightTarget(item, {
+      rowId,
+      header: metric.rawHeader,
+      value: metric.value,
+      meta: metric.meta,
+    });
   }
   rowElement.appendChild(item);
 }
@@ -2274,6 +2409,7 @@ function buildMetricFromIndex(row, index, usedIndices) {
     label: rawHeader ? getHeaderLabel(rawHeader) : t("table.mobile.unnamedField"),
     value: formatCellForDisplay(rawHeader, value),
     rawHeader,
+    meta: getCellMetric(row, index),
     statusClass: getCodeV3StatusClass(value),
   };
 }
@@ -2632,13 +2768,15 @@ function renderTable() {
         appendModelNameContent(modelCellContent, displayValue);
         td.appendChild(modelCellContent);
       } else {
-        appendCodeV3ValueContent(td, displayValue);
+        appendCodeV3ValueContent(td, displayValue, getCellMetric(row, columnIndex));
       }
 
       if (isCodeV3Table && columnIndex !== modelColumnIndex) {
         attachCodeV3InsightCell(td, {
           rowId,
           header: state.headers[columnIndex],
+          value: displayValue,
+          meta: getCellMetric(row, columnIndex),
         });
       }
 
@@ -2889,7 +3027,7 @@ function renderTableNote() {
   const isCodeV3 = state.currentCategory === "code_v3" && state.headers.length > 0;
   const hasNewMode = isCodeV3 && state.headers.some((header) => /\(H\)|\(I\)/.test(header));
   const hasGradeValues =
-    isCodeV3 && state.rows.some((row) => row.cells.some((cell) => parseCodeV3RankGrade(cell)));
+    isCodeV3 && state.rows.some((row) => row.cells.some((cell) => parseCodeV3MinusGrade(cell)));
 
   if (!hasNewMode && !hasGradeValues) {
     note.hidden = true;
@@ -3351,6 +3489,7 @@ function showPlaceholder(message) {
 function setView(view, { sync = true } = {}) {
   const nextView = VALID_VIEWS.has(view) ? view : "board";
   state.view = nextView;
+  updateMetricToggle();
   if (nextView !== "board") hideGradeGuide(); // 触发按钮随榜单视图一起隐藏
 
   // 榜单作为容器视图不显示选中态（选中体现在类别标签上）
@@ -3445,7 +3584,7 @@ async function ensureTrendsData() {
   const months = await Promise.all(
     entries.map(async (entry) => {
       try {
-        const { headers, rows } = await fetchCsvDataset(entry.csv);
+        const { headers, rows } = await fetchDatasetFile(datasetPath(entry));
         const modelIndex = findModelColumnIndex(headers);
         const thinkIndex = headers.findIndex(
           (header) => String(header || "").trim().toLowerCase() === "think"
@@ -3499,7 +3638,7 @@ async function ensureTrendsData() {
           ranks,
         };
       } catch (error) {
-        console.warn("Trends: skipping", entry.csv, error);
+        console.warn("Trends: skipping", datasetPath(entry), error);
         return null;
       }
     })
