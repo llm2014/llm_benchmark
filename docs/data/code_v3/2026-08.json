@@ -1,0 +1,357 @@
+{
+  "schemaVersion": 2,
+  "defaultLocale": "zh-CN",
+  "columns": {
+    "model": "Model",
+    "C": "MacOS App(C)",
+    "E": "Web(E)",
+    "F": "Game(F)",
+    "G": "Rust App(G)",
+    "H": "Simple Model(H)",
+    "I": "iOS+Server(I)",
+    "J": "Animation(J)",
+    "K": "Data Process(K)",
+    "L": "Metal(L)",
+    "unprompted": "Unprompted",
+    "scaffold": "Scaffold",
+    "think": "Think"
+  },
+  "rows": [
+    {
+      "cells": {
+        "model": "Fable 5 (high)",
+        "C": "Pass",
+        "E": "Pass",
+        "F": "Pass",
+        "G": "Pending",
+        "H": {"minus": 2, "grade": "A+", "cost": "90.52"},
+        "I": {"minus": 3, "grade": "A+", "cost": "103.95"},
+        "J": {"minus": 7, "grade": "A", "cost": "59.02"},
+        "K": "Pending",
+        "L": "Pending",
+        "unprompted": "1",
+        "scaffold": "Claude Code",
+        "think": "1"
+      }
+    },
+    {
+      "cells": {
+        "model": "Opus 5 (max)",
+        "C": "Pass",
+        "E": "Skip",
+        "F": "Pass",
+        "G": "Pending",
+        "H": {"minus": 4, "grade": "A", "cost": "123.94"},
+        "I": {"minus": 1, "grade": "A+", "cost": "122.57"},
+        "J": {"minus": 12, "grade": "B+", "cost": "573.18"},
+        "K": {"minus": 16, "grade": "D", "cost": "304.84"},
+        "L": {"minus": 18, "grade": "C", "cost": "233.48"},
+        "unprompted": "4",
+        "scaffold": "Claude Code",
+        "think": "1"
+      },
+      "insights": {
+        "L": {"zh-CN": ["+ 主动发挥做了功能丰富的 UI"], "en-US": ["+ Proactively implemented a feature-rich UI"]}
+      }
+    },
+    {
+      "cells": {
+        "model": "GPT-5.6 Sol (max)",
+        "C": "Pass",
+        "E": "Pass",
+        "F": "Pass",
+        "G": {"minus": 15, "grade": "B+", "cost": "683.21"},
+        "H": {"minus": 4, "grade": "A", "cost": "63.86"},
+        "I": {"minus": 8, "grade": "A", "cost": "26.97"},
+        "J": {"minus": 23, "grade": "B", "cost": "97.98"},
+        "K": {"minus": 8, "grade": "B", "cost": "770.41"},
+        "L": {"minus": 13, "grade": "C", "cost": "125.51"},
+        "unprompted": "3",
+        "scaffold": "Codex App",
+        "think": "1"
+      }
+    },
+    {
+      "cells": {
+        "model": "Kimi-K3 (max)",
+        "C": {"minus": 7, "grade": "A", "cost": "122.87"},
+        "E": {"minus": 12, "grade": "B", "cost": "171.72"},
+        "F": {"minus": 15, "grade": "B", "cost": "126.40"},
+        "G": {"minus": 18, "grade": "B", "cost": "771.86"},
+        "H": {"minus": 6, "grade": "A", "cost": "29.59"},
+        "I": {"minus": 5, "grade": "A", "cost": "43.22"},
+        "J": {"minus": 22, "grade": "B", "cost": "43.23"},
+        "K": {"minus": 28, "grade": "D+", "cost": "383.49"},
+        "L": {"minus": 25, "grade": "D", "cost": "193.42"},
+        "unprompted": "2",
+        "scaffold": "Claude Code",
+        "think": "1"
+      },
+      "insights": {
+        "L": {"zh-CN": ["- 最终无法优化到 60 fps 目标"], "en-US": ["- Unable to optimize to 60 fps target"]}
+      }
+    },
+    {
+      "cells": {
+        "model": "GLM-5.3 (max)",
+        "C": "Skip",
+        "E": "Pass",
+        "F": "Pass",
+        "G": "Skip",
+        "H": {"minus": 8, "grade": "B+", "cost": "11.48", "duration": 29.2},
+        "I": {"minus": 7, "grade": "A", "cost": "25.25"},
+        "J": {"minus": 20, "grade": "C+", "cost": "90.76", "duration": 156.4},
+        "K": {"minus": 30, "grade": "D", "cost": "83.29", "duration": 40.6},
+        "L": {"minus": 24, "grade": "D", "cost": "343.68", "duration": 245.6},
+        "unprompted": "0",
+        "scaffold": "Claude Code",
+        "think": "1"
+      },
+      "insights": {
+        "K": {"zh-CN": ["- 鸿蒙 API 不熟，而且不会主动搜文档"], "en-US": ["- Not familiar with the HarmonyOS API and won't search for documentation."]},
+        "L": {"zh-CN": ["- 最终无法优化到 60 fps 目标"], "en-US": ["- Unable to optimize to 60 fps target"]}
+      }
+    },
+    {
+      "cells": {
+        "model": "Qwen3.8-Max (max)",
+        "C": "Skip",
+        "E": "Skip",
+        "F": {"minus": 8, "grade": "B", "cost": "293.87"},
+        "G": "Skip",
+        "H": {"minus": 11, "grade": "B", "cost": "33.16"},
+        "I": {"minus": 10, "grade": "B", "cost": "50.86"},
+        "J": {"minus": 15, "grade": "B", "cost": "48.94"},
+        "K": "Skip",
+        "L": "Skip",
+        "unprompted": "0",
+        "scaffold": "Claude Code",
+        "think": "1"
+      }
+    },
+    {
+      "cells": {
+        "model": "Gemini 3.7 Flash (high)",
+        "C": "Skip",
+        "E": {"minus": 12, "grade": "B", "cost": "38.76"},
+        "F": "Skip",
+        "G": "Skip",
+        "H": {"minus": 14, "grade": "B", "cost": "9.38"},
+        "I": {"minus": 8, "grade": "B", "cost": "16.84"},
+        "J": {"minus": 14, "grade": "B", "cost": "14.28"},
+        "K": {"minus": 34, "grade": "D", "cost": "28.93"},
+        "L": "Skip",
+        "unprompted": "4",
+        "scaffold": "OpenCode CLI",
+        "think": "1"
+      }
+    },
+    {
+      "cells": {
+        "model": "Grok 4.6 (high)",
+        "C": "Skip",
+        "E": "Pass",
+        "F": "Skip",
+        "G": "Skip",
+        "H": {"minus": 16, "grade": "C+", "cost": "17.67"},
+        "I": {"minus": 7, "grade": "B+", "cost": "18.69"},
+        "J": {"minus": 20, "grade": "C+", "cost": "23.19"},
+        "K": "Skip",
+        "L": "Skip",
+        "unprompted": "1",
+        "scaffold": "Grok Build",
+        "think": "1"
+      }
+    },
+    {
+      "cells": {
+        "model": "GLM-5.3-Flash (max)",
+        "C": "Skip",
+        "E": "Skip",
+        "F": "Skip",
+        "G": "Skip",
+        "H": {"minus": 9, "grade": "B", "cost": "2.11", "duration": 11.3},
+        "I": {"minus": 13, "grade": "B", "cost": "3.31"},
+        "J": {"grade": "Failed", "duration": 101.7},
+        "K": "Skip",
+        "L": "Skip",
+        "unprompted": "0",
+        "scaffold": "Claude Code",
+        "think": "1"
+      }
+    },
+    {
+      "cells": {
+        "model": "Grok 4.5 (high)",
+        "C": {"minus": 12, "grade": "B+", "cost": "55.98"},
+        "E": {"minus": 7, "grade": "A", "cost": "91.51"},
+        "F": "Skip",
+        "G": "Skip",
+        "H": {"minus": 16, "grade": "B", "cost": "23.12"},
+        "I": {"minus": 7, "grade": "B+", "cost": "15.98"},
+        "J": {"grade": "Failed", "duration": null},
+        "K": "Skip",
+        "L": "Skip",
+        "unprompted": "1",
+        "scaffold": "Grok Build",
+        "think": "1"
+      }
+    },
+    {
+      "cells": {
+        "model": "GLM-5.2 (max)",
+        "C": {"minus": 16, "grade": "B", "cost": "58.92"},
+        "E": {"minus": 8, "grade": "A", "cost": "79.17"},
+        "F": {"minus": 8, "grade": "A", "cost": "51.98"},
+        "G": {"minus": 43, "grade": "C", "cost": "266.62"},
+        "H": {"minus": 14, "grade": "B", "cost": "10.75"},
+        "I": {"minus": 15, "grade": "C+", "cost": "28.61"},
+        "J": {"minus": 30, "grade": "C", "cost": "26.76"},
+        "K": "Skip",
+        "L": "Skip",
+        "unprompted": "0",
+        "scaffold": "Claude Code",
+        "think": "1"
+      }
+    },
+    {
+      "cells": {
+        "model": "DeepSeek V4 Pro 0813 (max)",
+        "C": "Skip",
+        "E": "Skip",
+        "F": "Skip",
+        "G": "Skip",
+        "H": {"minus": 14, "grade": "B", "cost": "13.46"},
+        "I": {"minus": 16, "grade": "C", "cost": "12.73"},
+        "J": {"grade": "Failed", "duration": null},
+        "K": {"minus": 16, "grade": "B", "cost": "18.64"},
+        "L": {"minus": 27, "grade": "D", "cost": "69.58"},
+        "unprompted": "0",
+        "scaffold": "Claude Code",
+        "think": "1"
+      }
+    },
+    {
+      "cells": {
+        "model": "Muse Spark 1.2 (xhigh)",
+        "C": "Skip",
+        "E": "Skip",
+        "F": {"minus": 19, "grade": "B", "cost": "134.29"},
+        "G": "Skip",
+        "H": {"minus": 26, "grade": "C", "cost": "15.82"},
+        "I": {"minus": 11, "grade": "B", "cost": "17.76"},
+        "J": {"grade": "Failed", "duration": null},
+        "K": "Skip",
+        "L": "Skip",
+        "unprompted": "0",
+        "scaffold": "Claude Code",
+        "think": "1"
+      }
+    },
+    {
+      "cells": {
+        "model": "DeepSeek V4 Flash 0731 (max)",
+        "C": "Skip",
+        "E": {"minus": 8, "grade": "A", "cost": "5.33"},
+        "F": {"minus": 9, "grade": "A", "cost": "7.62"},
+        "G": {"minus": 44, "grade": "D+", "cost": "12.41"},
+        "H": {"minus": 17, "grade": "B", "cost": "7.38"},
+        "I": {"minus": 24, "grade": "D+", "cost": "4.79"},
+        "J": {"grade": "Failed", "duration": null},
+        "K": {"grade": "Failed", "duration": null},
+        "L": "Skip",
+        "unprompted": "2",
+        "scaffold": "Claude Code",
+        "think": "1"
+      }
+    },
+    {
+      "cells": {
+        "model": "Sonnet 5 (high)",
+        "C": "Skip",
+        "E": {"minus": 18, "grade": "B", "cost": "192.63"},
+        "F": {"minus": 14, "grade": "B+", "cost": "144.10"},
+        "G": "Skip",
+        "H": {"minus": 22, "grade": "C", "cost": "154.97"},
+        "I": {"minus": 16, "grade": "C+", "cost": "72.34"},
+        "J": {"grade": "Failed", "duration": null},
+        "K": "Skip",
+        "L": "Skip",
+        "unprompted": "1",
+        "scaffold": "Claude Code",
+        "think": "1"
+      }
+    },
+    {
+      "cells": {
+        "model": "Hy3 (high)",
+        "C": {"minus": 11, "grade": "B", "cost": "8.06"},
+        "E": {"minus": 12, "grade": "B", "cost": "8.68"},
+        "F": {"minus": 13, "grade": "B", "cost": "11.04"},
+        "G": {"grade": "Failed", "duration": null},
+        "H": {"minus": 10, "grade": "B", "cost": "2.01"},
+        "I": {"minus": 20, "grade": "C+", "cost": "13.29"},
+        "J": {"grade": "Failed", "duration": null},
+        "K": {"grade": "Failed", "duration": null},
+        "L": "Skip",
+        "unprompted": "0",
+        "scaffold": "Claude Code",
+        "think": "1"
+      },
+      "insights": {
+        "G": {"zh-CN": ["# 5/9"], "en-US": ["# 5/9"]}
+      }
+    },
+    {
+      "cells": {
+        "model": "GPT-5.6 Luna (max)",
+        "C": "Skip",
+        "E": "Skip",
+        "F": "Skip",
+        "G": "Skip",
+        "H": {"minus": 27, "grade": "C", "cost": "3.84"},
+        "I": {"minus": 21, "grade": "C", "cost": "4.90"},
+        "J": {"grade": "Failed", "duration": null},
+        "K": "Skip",
+        "L": "Skip",
+        "unprompted": "0",
+        "scaffold": "Codex",
+        "think": "1"
+      }
+    },
+    {
+      "cells": {
+        "model": "Gemini 3.5 Flash (high)",
+        "C": {"minus": 21, "grade": "C"},
+        "E": {"minus": 20, "grade": "C"},
+        "F": {"minus": 17, "grade": "B"},
+        "G": "Skip",
+        "H": "Skip",
+        "I": "Skip",
+        "J": "Skip",
+        "K": "Skip",
+        "L": "Skip",
+        "unprompted": "3",
+        "scaffold": "Gemini CLI",
+        "think": "1"
+      }
+    },
+    {
+      "cells": {
+        "model": "MiniMax-M3",
+        "C": "Skip",
+        "E": {"minus": 51, "grade": "D+"},
+        "F": "Skip",
+        "G": "Skip",
+        "H": "Skip",
+        "I": "Skip",
+        "J": "Skip",
+        "K": "Skip",
+        "L": "Skip",
+        "unprompted": "1",
+        "scaffold": "Claude Code",
+        "think": "1"
+      }
+    }
+  ]
+}

@@ -101,6 +101,22 @@ const TRANSLATIONS = {
     "zh-CN": "按模型或字段关键字过滤",
     "en-US": "Filter by model or column keywords",
   },
+  "controls.metric.label": {
+    "zh-CN": "小字显示",
+    "en-US": "Sub-label",
+  },
+  "controls.metric.aria": {
+    "zh-CN": "切换任务单元格小字显示的成本或耗时",
+    "en-US": "Switch task cell sub-labels between cost and duration",
+  },
+  "controls.metric.cost": {
+    "zh-CN": "成本",
+    "en-US": "Cost",
+  },
+  "controls.metric.duration": {
+    "zh-CN": "耗时",
+    "en-US": "Duration",
+  },
   "placeholders.loadingError": {
     "zh-CN": "加载数据失败，请稍后重试。",
     "en-US": "Failed to load data. Please try again soon.",
@@ -141,9 +157,9 @@ const TRANSLATIONS = {
     "zh-CN": "无法加载清单：{{status}}",
     "en-US": "Unable to load dataset manifest: {{status}}",
   },
-  "errors.csvLoad": {
-    "zh-CN": "无法加载 CSV：{{path}}",
-    "en-US": "Unable to load CSV: {{path}}",
+  "errors.datasetLoad": {
+    "zh-CN": "无法加载数据集：{{path}}",
+    "en-US": "Unable to load dataset: {{path}}",
   },
   "category.code_v3": {
     "zh-CN": "Agentic",
@@ -301,6 +317,86 @@ const TRANSLATIONS = {
     "zh-CN": "导出",
     "en-US": "Export",
   },
+  "table.share.button": {
+    "zh-CN": "分享卡",
+    "en-US": "Share card",
+  },
+  "table.share.aria": {
+    "zh-CN": "把当前榜单导出为分享卡",
+    "en-US": "Export the current ranking as a share card",
+  },
+  "table.share.empty": {
+    "zh-CN": "当前榜单暂不支持分享卡",
+    "en-US": "This ranking has no shareable card",
+  },
+  "table.share.title": {
+    "zh-CN": "榜单分享卡",
+    "en-US": "Ranking share card",
+  },
+  "table.share.download": {
+    "zh-CN": "下载 PNG",
+    "en-US": "Download PNG",
+  },
+  "table.share.copyImage": {
+    "zh-CN": "复制图片",
+    "en-US": "Copy image",
+  },
+  "table.share.copyLink": {
+    "zh-CN": "复制链接",
+    "en-US": "Copy link",
+  },
+  "table.share.close": {
+    "zh-CN": "关闭",
+    "en-US": "Close",
+  },
+  "table.share.copiedImage": {
+    "zh-CN": "图片已复制到剪贴板",
+    "en-US": "Image copied to clipboard",
+  },
+  "table.share.copiedLink": {
+    "zh-CN": "链接已复制",
+    "en-US": "Link copied",
+  },
+  "table.share.copyUnsupported": {
+    "zh-CN": "当前环境不支持复制图片，请改用下载",
+    "en-US": "Copying images is not supported here; use download instead",
+  },
+  "table.share.linkUnsupported": {
+    "zh-CN": "当前环境不支持复制链接",
+    "en-US": "Copying links is not supported here",
+  },
+  "share.card.brand": {
+    "zh-CN": "致知",
+    "en-US": "LLM Benchmark",
+  },
+  "share.card.defaultTitle": {
+    "zh-CN": "当前榜单",
+    "en-US": "Current ranking",
+  },
+  "share.card.total": {
+    "zh-CN": "共 {{count}} 个模型",
+    "en-US": "{{count}} models",
+  },
+  "share.card.ranked": {
+    "zh-CN": "展示前 {{count}} 名",
+    "en-US": "top {{count}} shown",
+  },
+  "share.card.rank": {
+    "zh-CN": "名次",
+    "en-US": "Rank",
+  },
+  "share.card.model": {
+    "zh-CN": "模型",
+    "en-US": "Model",
+  },
+  "share.card.footer": {
+    "zh-CN": "数据来源：{{brand}} · llm2014.github.io/llm_benchmark",
+    "en-US": "Source: {{brand}} · llm2014.github.io/llm_benchmark",
+  },
+  "share.card.generated": {
+    "zh-CN": "生成于 {{date}}",
+    "en-US": "Generated {{date}}",
+  },
   "cover.metric.mainLabel": {
     "zh-CN": "中位分 / MEDIAN SCORE",
     "en-US": "MEDIAN SCORE",
@@ -320,6 +416,10 @@ const TRANSLATIONS = {
   "cover.column.cost": {
     "zh-CN": "成本",
     "en-US": "Cost",
+  },
+  "table.durationValue": {
+    "zh-CN": "{{value}} 分钟",
+    "en-US": "{{value}} min",
   },
   "table.mobile.moreFields": {
     "zh-CN": "更多字段",
@@ -396,6 +496,50 @@ const TRANSLATIONS = {
   "chart.figure.number": {
     "zh-CN": "图 {{n}}",
     "en-US": "FIG. {{n}}",
+  },
+  "agenticChart.section.title": {
+    "zh-CN": "档位与耗时",
+    "en-US": "Grade & Duration",
+  },
+  "agenticChart.section.note": {
+    "zh-CN": "共 1 幅",
+    "en-US": "1 figure",
+  },
+  "agenticChart.figure.title": {
+    "zh-CN": "平均档位 × 平均耗时分布 (预览版)",
+    "en-US": "Average Grade × Average Duration (Preview)",
+  },
+  "agenticChart.axis.duration": {
+    "zh-CN": "平均耗时（分钟）",
+    "en-US": "Average duration (min)",
+  },
+  "agenticChart.axis.grade": {
+    "zh-CN": "平均档位",
+    "en-US": "Average grade",
+  },
+  "agenticChart.tooltip.duration": {
+    "zh-CN": "平均耗时",
+    "en-US": "Avg. duration",
+  },
+  "agenticChart.tooltip.grade": {
+    "zh-CN": "平均档位",
+    "en-US": "Avg. grade",
+  },
+  "agenticChart.quad.tl": {
+    "zh-CN": "快而强",
+    "en-US": "Fast & strong",
+  },
+  "agenticChart.quad.tr": {
+    "zh-CN": "慢而强",
+    "en-US": "Slow & strong",
+  },
+  "agenticChart.quad.bl": {
+    "zh-CN": "快而弱",
+    "en-US": "Fast & weak",
+  },
+  "agenticChart.quad.br": {
+    "zh-CN": "慢而弱",
+    "en-US": "Slow & weak",
   },
   "chart.figure.title.cost": {
     "zh-CN": "性能 × 成本象限分布",
@@ -726,9 +870,21 @@ const TRANSLATIONS = {
     "zh-CN": "物理仿真算法加速",
     "en-US": "Physics Simulation Algorithms Acceleration"
   },
+  "codev3Note.projectR":{
+    "zh-CN": "基于照片的空间关系推演",
+    "en-US": "Deducing Spatial Relationships Based on Photographs"
+  },
   "insight.task": {
     "zh-CN": "任务 {{id}}",
     "en-US": "Task {{id}}",
+  },
+  "insight.meta.cost": {
+    "zh-CN": "成本 {{value}}",
+    "en-US": "Cost {{value}}",
+  },
+  "insight.meta.duration": {
+    "zh-CN": "耗时 {{value}}",
+    "en-US": "Duration {{value}}",
   },
   "insight.close": {
     "zh-CN": "关闭详情卡片",
