@@ -99,15 +99,40 @@ function formatCellForDisplay(header, value) {
   return formatted;
 }
 
-/* 推理胶囊文案：强度写在模型名的括号里（如 "GPT-6 Astra (xhigh)"、
+/* 推理胶囊文案与模型名：强度写在模型名的括号里（如 "GPT-6 Astra (xhigh)"、
    "Opus 5.5 (xhigh ~Estimated)"），取括号内容开头的强度词
-   （max / xhigh / high / medium / low / minimal）。括号里没有强度（"(Think)"）
-   或根本没有括号时，沿用通用的「推理 / Reasoning」文案。 */
-const REASONING_EFFORT_PATTERN = /[(（]\s*(max|xhigh|high|medium|low|minimal)\b[^)）]*[)）]/i;
+   （max / xhigh / high / medium / low / minimal）。胶囊已经显示强度时，模型名
+   去掉该强度词；括号里还有补充说明（~Estimated、w/ refuse）则保留为
+   "(~Estimated)" / "(w/ refuse)"。"(Think)" 只是推理标记而非强度，胶囊回落通用的
+   「推理 / Reasoning」文案、模型名同样去掉这个标记。除此之外（没有括号或
+   其他括号内容）胶囊为「推理 / Reasoning」，模型名保持原样。 */
+const REASONING_EFFORT_PATTERN =
+  /([(（])\s*(max|xhigh|high|medium|low|minimal)\b\s*([^)）]*)([)）])/i;
+const THINK_MARKER_PATTERN = /[(（]\s*think\s*[)）]/i;
 
-function getReasoningBadgeText(modelName) {
-  const match = REASONING_EFFORT_PATTERN.exec(String(modelName ?? ""));
-  return match ? match[1].toLowerCase() : t("table.reasoningBadge");
+function stripModelMarker(name, pattern, replacement) {
+  return name.replace(pattern, () => replacement).replace(/\s{2,}/g, " ").trim();
+}
+
+function getReasoningDisplay(modelName, isThink) {
+  const name = String(modelName ?? "");
+  if (!isThink) return { badge: null, name };
+  const match = REASONING_EFFORT_PATTERN.exec(name);
+  if (match) {
+    const qualifier = match[3].trim();
+    const replacement = qualifier ? `${match[1]}${qualifier}${match[4]}` : "";
+    return {
+      badge: match[2].toLowerCase(),
+      name: stripModelMarker(name, REASONING_EFFORT_PATTERN, replacement),
+    };
+  }
+  if (THINK_MARKER_PATTERN.test(name)) {
+    return {
+      badge: t("table.reasoningBadge"),
+      name: stripModelMarker(name, THINK_MARKER_PATTERN, ""),
+    };
+  }
+  return { badge: t("table.reasoningBadge"), name };
 }
 
 const MOBILE_CARD_LAYOUTS = {
@@ -1610,7 +1635,9 @@ function buildExportCell(header, rawValue, columnIndex, modelColumnIndex, isThin
 
   if (columnIndex === modelColumnIndex) {
     cell.logo = getModelLogoImage(rawValue);
-    if (isThink) cell.badge = getReasoningBadgeText(rawValue);
+    const reasoning = getReasoningDisplay(rawValue, isThink);
+    if (isThink) cell.badge = reasoning.badge;
+    if (reasoning.name) cell.text = formatCellForDisplay(header, reasoning.name);
     return cell;
   }
 
@@ -2580,6 +2607,7 @@ function createMobileCard(row, layout, headerIndexMap, modelColumnIndex) {
 
   const usedIndices = new Set();
   const modelValue = modelColumnIndex >= 0 ? normalizeCellValue(row.cells[modelColumnIndex]) : null;
+  const reasoning = getReasoningDisplay(modelValue, row.isThink);
   if (modelColumnIndex >= 0) {
     usedIndices.add(modelColumnIndex);
   }
@@ -2589,7 +2617,7 @@ function createMobileCard(row, layout, headerIndexMap, modelColumnIndex) {
 
   const title = document.createElement("h3");
   title.className = "mobile-card-title";
-  appendModelNameContent(title, modelValue || t("table.mobile.unknownModel"));
+  appendModelNameContent(title, reasoning.name || t("table.mobile.unknownModel"));
   header.appendChild(title);
 
   const actions = document.createElement("div");
@@ -2598,7 +2626,7 @@ function createMobileCard(row, layout, headerIndexMap, modelColumnIndex) {
   if (row.isThink) {
     const badge = document.createElement("span");
     badge.className = "think-badge";
-    badge.textContent = getReasoningBadgeText(modelValue);
+    badge.textContent = reasoning.badge;
     actions.appendChild(badge);
   }
 
@@ -2825,7 +2853,14 @@ function renderTable() {
           td.dataset.cost = String(costNumber);
         }
       }
-      const displayValue = cell ? formatCellForDisplay(state.headers[columnIndex], cell) : "—";
+      const reasoningDisplay =
+        columnIndex === modelColumnIndex ? getReasoningDisplay(cell, row.isThink) : null;
+      const displayValue = cell
+        ? formatCellForDisplay(
+            state.headers[columnIndex],
+            reasoningDisplay ? reasoningDisplay.name : cell
+          )
+        : "—";
       const statusClass = getCodeV3StatusClass(cell);
       if (statusClass) {
         td.classList.add(...statusClass.split(" "));
@@ -2862,7 +2897,7 @@ function renderTable() {
         td.classList.add("think-model");
         const badge = document.createElement("span");
         badge.className = "think-badge";
-        badge.textContent = getReasoningBadgeText(cell);
+        badge.textContent = reasoningDisplay.badge;
         modelCellContent.appendChild(badge);
       }
 
