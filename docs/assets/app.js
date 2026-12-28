@@ -99,6 +99,17 @@ function formatCellForDisplay(header, value) {
   return formatted;
 }
 
+/* 推理胶囊文案：强度写在模型名的括号里（如 "GPT-6 Astra (xhigh)"、
+   "Opus 5.5 (xhigh ~Estimated)"），取括号内容开头的强度词
+   （max / xhigh / high / medium / low / minimal）。括号里没有强度（"(Think)"）
+   或根本没有括号时，沿用通用的「推理 / Reasoning」文案。 */
+const REASONING_EFFORT_PATTERN = /[(（]\s*(max|xhigh|high|medium|low|minimal)\b[^)）]*[)）]/i;
+
+function getReasoningBadgeText(modelName) {
+  const match = REASONING_EFFORT_PATTERN.exec(String(modelName ?? ""));
+  return match ? match[1].toLowerCase() : t("table.reasoningBadge");
+}
+
 const MOBILE_CARD_LAYOUTS = {
   logic: {
     className: "mobile-card--logic",
@@ -1599,7 +1610,7 @@ function buildExportCell(header, rawValue, columnIndex, modelColumnIndex, isThin
 
   if (columnIndex === modelColumnIndex) {
     cell.logo = getModelLogoImage(rawValue);
-    if (isThink) cell.badge = t("table.reasoningBadge");
+    if (isThink) cell.badge = getReasoningBadgeText(rawValue);
     return cell;
   }
 
@@ -2587,7 +2598,7 @@ function createMobileCard(row, layout, headerIndexMap, modelColumnIndex) {
   if (row.isThink) {
     const badge = document.createElement("span");
     badge.className = "think-badge";
-    badge.textContent = t("table.reasoningBadge");
+    badge.textContent = getReasoningBadgeText(modelValue);
     actions.appendChild(badge);
   }
 
@@ -2851,7 +2862,7 @@ function renderTable() {
         td.classList.add("think-model");
         const badge = document.createElement("span");
         badge.className = "think-badge";
-        badge.textContent = t("table.reasoningBadge");
+        badge.textContent = getReasoningBadgeText(cell);
         modelCellContent.appendChild(badge);
       }
 
