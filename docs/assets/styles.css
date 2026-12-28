@@ -1701,6 +1701,49 @@ main {
   outline-offset: 2px;
 }
 
+/* simple 模式下 Agentic 表列标题的小删除 icon。
+   绝对定位在 th 右上角：任务列固定 100px、表头 12px 单行排布，
+   内联图标会挤掉列标题，浮在角上则不占内容宽度。 */
+.simple-column-delete {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  appearance: none;
+  background: transparent;
+  color: var(--color-muted);
+  opacity: 0.4;
+  cursor: pointer;
+}
+
+.simple-column-delete svg {
+  display: block;
+  width: 11px;
+  height: 11px;
+}
+
+.table-container th:hover .simple-column-delete,
+.simple-column-delete:focus-visible {
+  opacity: 1;
+}
+
+.simple-column-delete:hover {
+  color: var(--color-status-failed);
+  background: var(--color-status-bg-failed);
+}
+
+.simple-column-delete:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
+}
+
 /* 当前排序列加粗（默认“中位分数”降序） */
 .table-container th.sorted {
   font-weight: 700;

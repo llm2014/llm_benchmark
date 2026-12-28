@@ -186,6 +186,8 @@ const state = {
   searchQuery: "",
   simpleMode: SIMPLE_MODE,
   deletedRowKeys: new Set(),
+  // 与 deletedRowKeys 一样按数据集隔离：key 为 `${datasetKey}:${lowercaseHeader}`。
+  deletedColumnKeys: new Set(),
   inferenceFilter: DEFAULT_INFERENCE_FILTER,
   hasThinkColumn: false,
   countryFilter: DEFAULT_COUNTRY_FILTER,
@@ -1490,10 +1492,62 @@ function isSimpleTableMode() {
   return state.simpleMode && Boolean(SIMPLE_HIDDEN_HEADERS_BY_CATEGORY[state.currentCategory]);
 }
 
+// 删列只开放给 simple 模式下的 Agentic 表：任务列多且常含 Pending 列，
+// 是配图时需要临时裁掉的列；推理/视觉表列数固定，保持原有版面。
+function isSimpleColumnDeleteMode() {
+  return isSimpleTableMode() && state.currentCategory === "code_v3";
+}
+
+function normalizeSimpleColumnKeyPart(header) {
+  return String(header ?? "").trim().toLowerCase();
+}
+
+function buildSimpleColumnKey(header) {
+  return `${state.currentDatasetKey}:${normalizeSimpleColumnKeyPart(header)}`;
+}
+
+function isSimpleDeletedColumn(header) {
+  return state.simpleMode && state.deletedColumnKeys.has(buildSimpleColumnKey(header));
+}
+
 function isSimpleHiddenHeader(header) {
   const hiddenHeaders = SIMPLE_HIDDEN_HEADERS_BY_CATEGORY[state.currentCategory];
   if (!state.simpleMode || !hiddenHeaders) return false;
-  return hiddenHeaders.has(String(header ?? "").trim().toLowerCase());
+  const key = normalizeSimpleColumnKeyPart(header);
+  return hiddenHeaders.has(key) || state.deletedColumnKeys.has(`${state.currentDatasetKey}:${key}`);
+}
+
+function deleteSimpleColumn(columnIndex) {
+  const header = state.headers[columnIndex];
+  if (header === undefined || !isSimpleColumnDeleteMode()) return;
+  state.deletedColumnKeys.add(buildSimpleColumnKey(header));
+  // 排序列被删掉后导出图里已无该列，界面排序也一并复位，避免两处不一致。
+  if (state.sort.columnIndex === columnIndex) {
+    state.sort = { columnIndex: null, direction: null };
+  }
+  applyFiltersAndRender();
+}
+
+function createSimpleColumnDeleteButton(header, columnIndex) {
+  const label = getHeaderLabel(header) || t("table.mobile.unnamedField");
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "simple-column-delete";
+  button.dataset.deleteColumn = String(columnIndex);
+  const description = t("table.action.deleteColumn", { column: label });
+  button.setAttribute("aria-label", description);
+  button.title = description;
+  button.innerHTML =
+    '<svg viewBox="0 0 14 14" aria-hidden="true" focusable="false">' +
+    '<circle cx="7" cy="7" r="6" fill="none" stroke="currentColor" stroke-width="1.2"/>' +
+    '<path d="M4.9 4.9 9.1 9.1 M9.1 4.9 4.9 9.1" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>' +
+    "</svg>";
+  button.addEventListener("click", (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    deleteSimpleColumn(columnIndex);
+  });
+  return button;
 }
 
 function createSimpleDeleteButton(row, modelColumnIndex) {
@@ -1526,7 +1580,8 @@ function getExportColumnIndices() {
   const hidden = SIMPLE_HIDDEN_HEADERS_BY_CATEGORY[state.currentCategory];
   const indices = [];
   state.headers.forEach((header, index) => {
-    if (hidden && hidden.has(String(header ?? "").trim().toLowerCase())) return;
+    if (hidden && hidden.has(normalizeSimpleColumnKeyPart(header))) return;
+    if (isSimpleDeletedColumn(header)) return;
     indices.push(index);
   });
   return indices;
@@ -2707,6 +2762,11 @@ function renderTable() {
       th.setAttribute("aria-sort", "none");
     }
 
+    // 模型列是榜单的锚点，不提供删列；其余列的标题右上角挂一个小删除 icon。
+    if (isSimpleColumnDeleteMode() && index !== modelColumnIndex) {
+      th.appendChild(createSimpleColumnDeleteButton(header, index));
+    }
+
     headerRow.appendChild(th);
   });
 
@@ -2978,6 +3038,15 @@ function prepareStickyTableHeader() {
   clonedHead.querySelectorAll("th[data-sort-column]").forEach((th) => {
     const columnIndex = Number(th.dataset.sortColumn);
     th.addEventListener("click", () => toggleSort(columnIndex));
+  });
+  // cloneNode 不复制事件监听，克隆表头上的删列 icon 需要单独接回。
+  clonedHead.querySelectorAll("button[data-delete-column]").forEach((button) => {
+    const columnIndex = Number(button.dataset.deleteColumn);
+    button.addEventListener("click", (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      deleteSimpleColumn(columnIndex);
+    });
   });
   clonedTable.appendChild(clonedHead);
   viewport.appendChild(clonedTable);

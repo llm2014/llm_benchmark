@@ -245,6 +245,10 @@ const TRANSLATIONS = {
     "zh-CN": "删除 {{model}}",
     "en-US": "Delete {{model}}",
   },
+  "table.action.deleteColumn": {
+    "zh-CN": "删除列 {{column}}",
+    "en-US": "Delete column {{column}}",
+  },
   "table.export.button": {
     "zh-CN": "保存图片",
     "en-US": "Save image",
