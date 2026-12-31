@@ -155,6 +155,13 @@
       "file": "data/code_v3/2026-12.json"
     },
     {
+      "category": "code_v3",
+      "reportDate": "2027-01",
+      "tableIndex": 0,
+      "title": "月榜",
+      "file": "data/code_v3/2027-01.json"
+    },
+    {
       "category": "vision",
       "reportDate": "2025-05",
       "tableIndex": 0,
@@ -412,6 +419,13 @@
       "tableIndex": 0,
       "title": "月榜",
       "csv": "data/logic/2026-12.csv"
+    },
+    {
+      "category": "logic",
+      "reportDate": "2027-01",
+      "tableIndex": 0,
+      "title": "月榜",
+      "csv": "data/logic/2027-01.csv"
     }
   ]
 }
