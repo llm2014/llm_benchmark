@@ -1,4 +1,4 @@
-import { t } from "./i18n.js?v=20261221-share-tab-3";
+import { t } from "./i18n.js?v=20261226-leaderboard-fixes";
 import {
   CATEGORY_CHART_CONFIG,
   CODE_V3_GRADE_LADDER,
@@ -12,7 +12,7 @@ import {
   median,
   parseCurrencyNumber,
   parseSortableNumber,
-} from "./benchmark-domain.js?v=20261221-share-tab-3";
+} from "./benchmark-domain.js?v=20261226-leaderboard-fixes";
 
 const MODEL_LOGO_POINT_SIZE = 17;
 // Each metric owns its own canvas/figure; renderChart walks them in this order.
@@ -558,6 +558,8 @@ export function createCharts({
   findModelColumnIndex,
   getModelLogoImage,
 }) {
+  // The CDN script runs before this module. Its failure must not block the table.
+  const available = typeof Chart === "function";
   const chartInstances = new Map();
   let trendsChartInstance = null;
   const radarState = {
@@ -643,7 +645,9 @@ export function createCharts({
   function renderTrendsStatus() {
     if (!elements.trendsNote) return;
     const category = state.trends.category;
-    if (state.trends.loading) {
+    if (!available) {
+      elements.trendsNote.textContent = t("chart.unavailable");
+    } else if (state.trends.loading) {
       elements.trendsNote.textContent = t("trends.loading");
     } else if (!category || !TRENDS_SUPPORTED.has(category)) {
       elements.trendsNote.textContent = t("trends.unsupported");
@@ -669,7 +673,7 @@ export function createCharts({
   }
 
   function renderTrendsChart() {
-    if (!elements.trendsCanvas || state.view !== "trends") return;
+    if (!available || !elements.trendsCanvas || state.view !== "trends") return;
     if (state.trends.loading || !state.trends.months.length) return;
 
     const months = state.trends.months;
@@ -913,6 +917,18 @@ export function createCharts({
 
     if (elements.chartSectionHeading) {
       elements.chartSectionHeading.textContent = t("chart.section.title");
+    }
+    if (!available) {
+      FIGURE_ORDER.forEach((metric) => hideFigure(metric, elements.chartFigures[metric]));
+      if (elements.chartSectionNote) {
+        elements.chartSectionNote.textContent = t("chart.unavailable");
+      }
+      if (agenticFigure) {
+        hideFigure(AGENTIC_CHART_KEY, agenticFigure);
+        if (agenticFigure.heading) agenticFigure.heading.textContent = t("agenticChart.section.title");
+        if (agenticFigure.note) agenticFigure.note.textContent = t("chart.unavailable");
+      }
+      return;
     }
 
     // Re-render invalidates every readout left over from the previous dataset.
@@ -1740,6 +1756,7 @@ export function createCharts({
   }
 
   return {
+    available,
     renderChart,
     renderRadarChart,
     renderTrends,

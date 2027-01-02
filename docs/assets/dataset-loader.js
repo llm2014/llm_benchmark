@@ -21,7 +21,7 @@
 import {
   buildCodeV3InsightIndex,
   parseCsv,
-} from "./benchmark-domain.js?v=20261221-share-tab-3";
+} from "./benchmark-domain.js?v=20261226-leaderboard-fixes";
 
 
 /** Structured task cell -> the exact legacy cell string; others are strings.

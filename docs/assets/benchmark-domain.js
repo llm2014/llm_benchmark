@@ -23,7 +23,7 @@ const CHINA_MODEL_PATTERNS = [
 ];
 
 const US_MODEL_PATTERNS = [
-  /\b(?:anthropic|chatgpt|claude|fable|gemini|gemm3|gemma|gpt|grok|haiku|llama|muse|o1|o3|o4|openai|opus|sonnet)(?=$|[^a-z0-9]|[0-9])/i,
+  /\b(?:amazon|anthropic|chatgpt|claude|fable|gemini|gemm3|gemma|gpt|grok|haiku|llama|muse|o1|o3|o4|openai|opus|sonnet)(?=$|[^a-z0-9]|[0-9])/i,
 ];
 
 export const CODE_V3_AUXILIARY_HEADERS = new Set([

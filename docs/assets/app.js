@@ -6,7 +6,7 @@ import {
   onLocaleChange,
   setLocale,
   t,
-} from "./i18n.js?v=20261221-share-tab-3";
+} from "./i18n.js?v=20261226-leaderboard-fixes";
 import {
   CATEGORY_CHART_CONFIG,
   CATEGORY_ORDER,
@@ -35,9 +35,9 @@ import {
   parseSortableNumber,
   resolveCodeV3Insight,
   sortRows as sortBenchmarkRows,
-} from "./benchmark-domain.js?v=20261221-share-tab-3";
-import { fetchDataset, fetchCsvTable } from "./dataset-loader.js?v=20261221-share-tab-3";
-import { createCharts } from "./charts.js?v=20261221-share-tab-3";
+} from "./benchmark-domain.js?v=20261226-leaderboard-fixes";
+import { fetchDataset, fetchCsvTable } from "./dataset-loader.js?v=20261226-leaderboard-fixes";
+import { createCharts } from "./charts.js?v=20261226-leaderboard-fixes";
 import { exportTableImage } from "./table-export.js?v=20261221-share-tab-3";
 import { exportCoverImage } from "./cover-export.js?v=20261221-share-tab-3";
 import { createShareBoardCard } from "./share-board-card.js?v=20261221-share-tab-3";
@@ -249,6 +249,7 @@ const state = {
 };
 
 const datasetCache = new Map();
+let datasetRequestId = 0;
 
 function collectChartFigure(metric) {
   const suffix = metric.charAt(0).toUpperCase() + metric.slice(1);
@@ -358,7 +359,6 @@ const shareBoardCard = createShareBoardCard({
   translateDatasetTitle,
 });
 
-let isApplyingHashState = false;
 let insightPopover = null;
 let insightBackdrop = null;
 let activeInsightCell = null;
@@ -759,8 +759,6 @@ function buildHashFromState() {
 }
 
 function syncHashFromState() {
-  if (isApplyingHashState) return;
-
   const nextHash = buildHashFromState();
   const currentHash = window.location.hash.replace(/^#/, "");
   if (nextHash === currentHash) return;
@@ -804,42 +802,30 @@ async function applyStateFromHash(rawHash = window.location.hash) {
     ? hashState.datasetKey
     : null;
 
-  isApplyingHashState = true;
-  try {
-    if (state.currentCategory !== targetCategory) {
-      setActiveCategory(targetCategory);
-      await handleCategoryChange(targetCategory, { preferredDatasetKey: targetDatasetKey });
-    } else if (!state.currentDatasetKey) {
-      await handleCategoryChange(targetCategory, { preferredDatasetKey: targetDatasetKey });
-    } else if (targetDatasetKey && targetDatasetKey !== state.currentDatasetKey) {
-      if (elements.datasetSelect.value !== targetDatasetKey) {
-        elements.datasetSelect.value = targetDatasetKey;
-      }
-      await loadDatasetByKey(targetDatasetKey);
-    }
-
-    const nextInference = state.hasThinkColumn
-      ? normalizeInferenceFilter(hashState.inferenceFilter)
-      : DEFAULT_INFERENCE_FILTER;
-    state.inferenceFilter = nextInference;
-    elements.inferenceFilter.value = nextInference;
-
-    const nextCountry = state.hasModelColumn
-      ? normalizeCountryFilter(hashState.countryFilter)
-      : DEFAULT_COUNTRY_FILTER;
-    state.countryFilter = nextCountry;
-    elements.countryFilter.value = nextCountry;
-
-    const nextSearch = hashState.searchQuery;
-    state.searchQuery = nextSearch;
-    elements.searchInput.value = nextSearch;
-
-    state.metricView = state.hasDuration ? hashState.metricView : "cost";
-    updateMetricToggle();
-    applyFiltersAndRender();
-  } finally {
-    isApplyingHashState = false;
+  if (state.currentCategory !== targetCategory || !state.currentDatasetKey) {
+    setActiveCategory(targetCategory);
+    const loaded = await handleCategoryChange(targetCategory, { preferredDatasetKey: targetDatasetKey });
+    if (!loaded) return true;
+  } else if (targetDatasetKey && targetDatasetKey !== state.currentDatasetKey) {
+    elements.datasetSelect.value = targetDatasetKey;
+    if (!(await loadDatasetByKey(targetDatasetKey))) return true;
   }
+
+  state.inferenceFilter = state.hasThinkColumn
+    ? normalizeInferenceFilter(hashState.inferenceFilter)
+    : DEFAULT_INFERENCE_FILTER;
+  elements.inferenceFilter.value = state.inferenceFilter;
+
+  state.countryFilter = state.hasModelColumn
+    ? normalizeCountryFilter(hashState.countryFilter)
+    : DEFAULT_COUNTRY_FILTER;
+  elements.countryFilter.value = state.countryFilter;
+
+  state.searchQuery = hashState.searchQuery;
+  elements.searchInput.value = state.searchQuery;
+  state.metricView = state.hasDuration ? hashState.metricView : "cost";
+  updateMetricToggle();
+  applyFiltersAndRender();
 
   if (state.view !== "board") {
     setView("board", { sync: false });
@@ -1320,9 +1306,7 @@ async function handleCategoryChange(category, options = {}) {
     elements.datasetSelect.value = preferredDatasetKey;
   }
 
-  if (targetKey) {
-    await loadDatasetByKey(targetKey);
-  }
+  return targetKey ? loadDatasetByKey(targetKey) : false;
 }
 
 function refreshDatasetOptions() {
@@ -1375,7 +1359,10 @@ function translateDatasetTitle(title) {
   return title;
 }
 
+// 只有最后一次选择成功加载后，调用方才能继续应用链接中的筛选条件。
 async function loadDatasetByKey(key) {
+  const requestId = ++datasetRequestId;
+  const isCurrent = () => requestId === datasetRequestId && key === state.currentDatasetKey;
   state.currentDatasetKey = key;
   state.searchQuery = "";
   state.sort = { columnIndex: null, direction: null };
@@ -1384,16 +1371,35 @@ async function loadDatasetByKey(key) {
   const dataset = state.manifest.find((entry) => buildDatasetKey(entry) === key);
   if (!dataset) {
     showPlaceholder(t("placeholders.datasetNotFound"));
-    return;
+    return false;
   }
 
   state.currentDatasetDirectory = getDatasetDirectoryFromPath(datasetPath(dataset));
 
+  // 切换月份时立即清空旧数据，避免筛选或导出时把旧榜单当作新月份。
+  state.headers = [];
+  state.rows = [];
+  state.filteredRows = [];
+  state.cellMetrics = [];
+  state.hasDuration = false;
+  updateMetricToggle();
+  updateMeta();
+  charts.updateChartVisibility();
   showPlaceholder(t("placeholders.loadingTable"));
 
   state.insights = createEmptyCodeV3InsightIndex();
   hideCodeV3InsightPopover();
-  const { headers, rows, insights, metrics } = await fetchDatasetFile(datasetPath(dataset));
+  let result;
+  try {
+    result = await fetchDatasetFile(datasetPath(dataset));
+  } catch (error) {
+    if (!isCurrent()) return false;
+    console.error(error);
+    showPlaceholder(t("placeholders.loadingError"));
+    return false;
+  }
+  if (!isCurrent()) return false;
+  const { headers, rows, insights, metrics } = result;
   state.insights = insights ?? createEmptyCodeV3InsightIndex();
   const thinkIndex = headers.findIndex(
     (header) => header && header.trim().toLowerCase() === "think"
@@ -1458,6 +1464,7 @@ async function loadDatasetByKey(key) {
 
   elements.searchInput.disabled = false;
   updateMeta(dataset);
+  return true;
 }
 
 async function fetchDatasetFile(path) {
@@ -1466,7 +1473,11 @@ async function fetchDatasetFile(path) {
       formatError: (file) => t("errors.datasetLoad", { path: file }, `Unable to load dataset: ${file}`),
     };
     const loader = path.endsWith(".json") ? fetchDataset : fetchCsvTable;
-    datasetCache.set(path, loader(path, options));
+    const request = loader(path, options).catch((error) => {
+      datasetCache.delete(path);
+      throw error;
+    });
+    datasetCache.set(path, request);
   }
   return datasetCache.get(path);
 }
@@ -3686,6 +3697,7 @@ function buildTrendsCategoryOptions() {
 /* ---------------- 趋势视图 ---------------- */
 
 async function ensureTrendsData() {
+  if (!charts.available) return;
   const category = state.trends.category;
   if (!category || !TRENDS_SUPPORTED.has(category)) {
     state.trends.months = [];
